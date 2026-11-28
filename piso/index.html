@@ -242,7 +242,9 @@ function drawPlano() {
   [ZA, ZB, ZC].forEach(function (z) { svgEl("polygon", { points: poly(z), fill: "url(#tablas)", opacity: 0.85 }, sv); });
   svgEl("line", { x1: SX(278.1), y1: SY(-104.6), x2: SX(-123.4), y2: SY(-104.6), stroke: "#fffdf7", "stroke-width": 2, "stroke-dasharray": "8 6" }, sv);
   WALLS.forEach(function (w) { svgEl("line", { x1: SX(w[1]), y1: SY(w[0]), x2: SX(w[3]), y2: SY(w[2]), stroke: COL.pared, "stroke-width": 9, "stroke-linecap": "round" }, sv); });
-  ZOC.forEach(function (w) { svgEl("line", { x1: SX(w[1]), y1: SY(w[0]), x2: SX(w[3]), y2: SY(w[2]), stroke: COL.zoc, "stroke-width": 5, "stroke-linecap": "butt" }, sv); });
+  ZOC.forEach(function (w) { var dx = w[2] - w[0], dz = w[3] - w[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, mx = (w[0] + w[2]) / 2, mz = (w[1] + w[3]) / 2;
+    var sg = inside(mx + nx * 15, mz + nz * 15) ? 6 : -6; // del lado del piso nuevo
+    svgEl("line", { x1: SX(w[1] + nz * sg), y1: SY(w[0] + nx * sg), x2: SX(w[3] + nz * sg), y2: SY(w[2] + nx * sg), stroke: COL.zoc, "stroke-width": 5, "stroke-linecap": "butt" }, sv); });
   RED.forEach(function (r) { svgEl("line", { x1: SX(r[1]), y1: SY(r[0]), x2: SX(r[3]), y2: SY(r[2]), stroke: COL.red, "stroke-width": 11 }, sv); });
   svgEl("line", { x1: SX(GRA[1]), y1: SY(GRA[0]), x2: SX(GRA[3]), y2: SY(GRA[2]), stroke: COL.gra, "stroke-width": 11 }, sv);
   // rótulos de zonas
@@ -376,12 +378,13 @@ function build() {
   base.add(shapeMesh(ZA, 0.6, piso)); base.add(shapeMesh(ZB, 0.6, piso)); base.add(shapeMesh(ZC, STEP_H + 0.6, piso));
   var riser = seg([547.8, -50.6], [547.8, 278.1], STEP_H, 1, 0, mat("#7a5236")); riser.position.x -= 0.6; base.add(riser);
   var stepBlock = shapeMesh(ZC, STEP_H, mat("#d9d2c2")); base.add(stepBlock);
-  WALLS.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]]; base.add(seg(a, b, 60, 11, Math.min(w[0], w[2]) >= 547 ? STEP_H : 0, pared)); });
+  WALLS.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]]; base.add(seg(a, b, Math.min(w[0], w[2]) > 548 ? 60 + STEP_H : 60, 11, 0, pared)); });
   function grp(k) { var g = new THREE.Group(); groups[k] = g; scene.add(g); return g; }
   var gz = grp("zoc"), mz = mat(COL.zoc);
-  ZOC.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]]; var y = (w[0] >= 547.7 && w[2] >= 547.7) ? STEP_H : 0;
+  ZOC.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]];
     var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, mx = (a[0] + b[0]) / 2, mzz = (a[1] + b[1]) / 2;
     var sgn = inside(mx + nx * 15, mzz + nz * 15) ? 1 : -1; // el zócalo va del lado del piso nuevo
+    var y = yAt(mx + nx * 15 * sgn); // y a la altura de ese piso (el tramo de x=547.8 da al tramo largo, abajo)
     var me = seg(a, b, 10, 2.5, y + 0.6, mz); me.position.x += nx * 7 * sgn; me.position.z += nz * 7 * sgn; gz.add(me); });
   function posts(list, k, color) { var g = grp(k), m = mat(color); list.forEach(function (p) { var c = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 50, 18), m); c.position.set(p[0], yAt(p[0] + (k === "int" || k === "ext" ? -1 : 0)) + 23, p[1]); g.add(c); }); }
   posts(INT, "int", COL.int); posts(EXT, "ext", COL.ext); posts(TAP, "tap", COL.tap);
