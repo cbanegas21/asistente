@@ -85,6 +85,7 @@ details.src ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:colu
 .day.other{background:transparent;color:var(--muted);cursor:default}
 .day.empty{cursor:default}
 .day.neg{background:var(--warn-soft)}
+.day.tight{box-shadow:inset 0 0 0 2px var(--out)}
 .day.sel{border-color:var(--ink);background:var(--card)}
 .day.today .n{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .dot-in{background:var(--in)} .dot-out{background:var(--out)} .dot-done{background:var(--paid)} .dot-info{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
@@ -186,7 +187,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 
   <section id="hoy" aria-labelledby="h-hoy">
     <h2 id="h-hoy">Cómo estás hoy</h2>
-    <div class="warnbox" id="primero"><b>Lo primero, el jueves 3:</b> la tarjeta de Ficohsa de Maxine, completa (unos L12,000, en mora desde hace como mes y medio), y la luz de la casa (1 mes pendiente; si se junta otro, la cortan). Va en cuanto llegue lo de Payoneer a BAC.</div>
+    <div class="warnbox" id="primero"><b>Del 1 al 4, solo tu efectivo:</b> unos L5,000 (por confirmar) y el Upwork del martes 1 alcanzan, justo, para Banrural (2 dic), el préstamo de BAC (3 dic) y Claro Hogar (4 dic). <b>Lunes 7, cuando llegue lo de Payoneer a BAC (estimado), lo primero:</b> la tarjeta de Ficohsa de Maxine, completa (unos L12,000, en mora), y la luz de la casa (1 mes pendiente; si se junta otro, la cortan).</div>
     <div class="tiles" id="tiles"></div>
     <p class="say" id="frase"></p>
     <details class="src" data-src="hoy"><summary>De dónde sale</summary></details>
@@ -194,7 +195,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 
   <section id="calendario" aria-labelledby="h-cal">
     <h2 id="h-cal">Calendario</h2>
-    <p class="lead">Toca un día para ver qué entra y qué sale, y marca lo que ya pasó. Los días en rojo terminan con saldo negativo. Enero es estimado: repite lo fijo de cada mes.</p>
+    <p class="lead">Toca un día para ver qué entra y qué sale, y marca lo que ya pasó. Los días en rojo terminan con saldo negativo; los de borde naranja quedan justos (menos de L3,000). Enero es estimado: repite lo fijo de cada mes.</p>
     <div class="calbox">
       <div class="calhead">
         <button class="navbtn" id="prev" type="button" aria-label="Mes anterior">&#8249;</button>
@@ -207,7 +208,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
     </div>
     <div class="box">
       <h3 id="h-saldo">Cuánto te queda, día por día</h3>
-      <label class="start" for="inicio">Empiezas con (lo que tienes hoy, por confirmar): L <input id="inicio" type="number" inputmode="decimal" step="100" value="0"></label>
+      <label class="start" for="inicio">Empiezas con lo que tienes hoy (el 26 nov dijiste unos L5,000; cámbialo): L <input id="inicio" type="number" inputmode="decimal" step="100" value="5000"></label>
       <div class="chart" id="chart" aria-describedby="h-saldo"></div>
       <p class="muted" id="chartnote"></p>
     </div>
@@ -423,6 +424,7 @@ function paintGrid() {
       evs.slice(0, 4).forEach(e => { const i = el("i", isDone(e.id) && e.tipo !== "info" ? "dot-done" : "dot-" + e.tipo); dots.appendChild(i); });
       if (evs.length > 4) dots.appendChild(el("b", null, "+" + (evs.length - 4)));
       b.classList.toggle("neg", endBal[k] < 0 && evs.some(e => e.tipo === "out"));
+      b.classList.toggle("tight", endBal[k] >= 0 && endBal[k] < 3000 && evs.some(e => e.tipo === "out"));
     }
     b.classList.toggle("sel", k === selKey);
     b.classList.toggle("today", k === HOY);
@@ -489,7 +491,8 @@ function renderChart() {
   hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move); hit.addEventListener("pointerleave", leave);
   box.appendChild(svg);
   const neg = keys.filter(k => endBal[k] < 0);
-  $("#chartnote").textContent = (neg.length ? "Días en negativo: " + neg.length + ". " : "Ningún día en negativo. ") + "Al final del mes: " + fmt(lv) + (mi === 1 ? ". Enero es estimado." : ".");
+  const tight = keys.filter(k => endBal[k] >= 0 && endBal[k] < 3000 && (byDay[k] || []).some(e => e.tipo === "out"));
+  $("#chartnote").textContent = (neg.length ? "Días en negativo: " + neg.length + ". " : "Ningún día en negativo. ") + (tight.length ? "Días justos (menos de L3,000): " + tight.map(k => parseF(k).getDate() + " " + MESES[parseF(k).getMonth()].slice(0, 3)).join(", ") + ". " : "") + "Al final del mes: " + fmt(lv) + (mi === 1 ? ". Enero es estimado." : ".");
 }
 function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 
