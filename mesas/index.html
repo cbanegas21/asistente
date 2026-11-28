@@ -847,12 +847,12 @@ BUILD.push({ d: 13, f: function () {
   addLabel("X del lado que sobra", [SX + 3, Y0 + 9, ZC + 3], 2.6, 4.4);
   addLabel("Hoja apagada: el lado izquierdo de los dientes sobre la raya", [SX - 6, Y0 + 26, ZC], 3.1, 4.6, "screw");
   addLabel("Prende, espera la velocidad completa y baja despacio", [SX - 6, Y0 + 30, ZC], 5.1, 6.4, "screw");
-  addLabel("Espera que pare antes de subirla", [SX - 6, Y0 + 30, ZC], 6.4, 7.4, "warn");
+  addLabel("Espera que pare antes de subirla", [SX - 6, Y0 + 30, ZC], 6.4, 7.3, "warn");
   addLabel("Tope a 91 de la hoja, sobre un apoyo a la altura de la mesa", [L0, Y0 + 14, ZC], 8.5, 10.6);
   dim([L0, Y0 + 9, ZC + 8.6], [SX - 0.15, Y0 + 9, ZC + 8.6], "91 de la hoja al tope", 9.0, 10.8);
   addLabel("18 tablas de 91: 12 a las tapas y 6 de repuesto", [-26, 14, 32], 11.6, 999, "big");
   addLabel("Ingletadora genérica: mándame la marca y el modelo o una foto", [SX, Y0 + 30, ZC - 10], 12.0, 999);
-  cam([[0, [-40, 70, 115], [-5, 8, 0]], [1.6, [-5, 50, 80], [10, 9, 0]], [2.7, [62, 32, 50], [40, 10, 0]], [4.6, [75, 45, 80], [38, 10, 0]], [6.9, [75, 45, 80], [38, 10, 0]], [7.9, [10, 72, 125], [-10, 6, 10]], [8.6, [-75, 45, 80], [-35, 8, 0]], [10.3, [65, 50, 90], [20, 8, 0]], [12, [0, 105, 165], [0, 6, 10]], [13, [0, 105, 165], [0, 6, 10]]]);
+  cam([[0, [-40, 70, 115], [-5, 8, 0]], [1.6, [-5, 50, 80], [10, 9, 0]], [2.7, [62, 32, 50], [40, 10, 0]], [4.6, [75, 45, 80], [38, 10, 0]], [7.4, [75, 45, 80], [38, 10, 0]], [8.2, [10, 72, 125], [-10, 6, 10]], [8.8, [-75, 45, 80], [-35, 8, 0]], [9.6, [-75, 45, 80], [-35, 8, 0]], [10.2, [75, 45, 80], [38, 10, 0]], [11.8, [75, 45, 80], [38, 10, 0]], [12.5, [0, 105, 165], [0, 6, 10]], [13, [0, 105, 165], [0, 6, 10]]]);
   subs([[0, "Si la punta viene rajada, primero corta 2 o 3 cm"], [0.6, "Cinta desde la punta recta: raya a 91 con la escuadra y una X del lado que sobra"], [2.9, "Baja la hoja apagada: el lado izquierdo de los dientes sobre la raya"], [5.2, "Prende, espera la velocidad completa y baja despacio"], [8.4, "Para las otras 17: un tope a 91 de la hoja"], [11.6, "Salen iguales sin medir"]]);
 } });
 
@@ -1343,7 +1343,7 @@ BUILD.push({ d: 11, f: function () {
   dim([GX + P1[0], Y0 + 5.6, -5.2], [GX + P3[0], Y0 + 5.6, -5.2], f1(legOcupa()) + " de pieza", 7.6, 999, [GX, Y0 + 9, -6]);
   addLabel("Con la primera pon el tope: salen iguales las otras 3 de esta mesa", [GX - 25, Y0 + 14, 0], 8.0, 999);
   addLabel("Al revés sale un trapecio: la pata no se para", [0, Y0 + 20, -30], 9.4, 999, "warn");
-  cam([[0, [-60, 40, 70], [-30, Y0 + 2, 0]], [1.4, [-100, 34, 55], [-30, Y0 + 4, 0]], [3.6, [-100, 34, 55], [-30, Y0 + 4, 0]], [4.8, [-95, 55, 90], [-45, Y0 + 2, 0]], [7.6, [-55, 95, 125], [-30, 4, -8]], [11, [-45, 110, 135], [-22, 4, -14]]]);
+  cam([[0, [-60, 40, 70], [-30, Y0 + 2, 0]], [1.4, [-100, 34, 55], [-30, Y0 + 4, 0]], [3.6, [-100, 34, 55], [-30, Y0 + 4, 0]], [4.8, [-95, 55, 90], [-45, Y0 + 2, 0]], [7.3, [-95, 55, 90], [-45, Y0 + 2, 0]], [8.0, [-55, 95, 125], [-30, 4, -8]], [11, [-45, 110, 135], [-22, 4, -14]]]);
   subs([[0, "2x4 acostado sobre la cara de 9; en el canto de 4.5 la raya va a 15°"], [1.4, "Primero un retazo: corta con el bisel a 15° y revisa con la escuadra rápida"], [3.6, "Corre la pieza sin voltearla: " + f1(legCanto()) + " por la arista larga"], [7.8, "Con la primera pata pon el tope para las otras 3"]]);
 } });
 
