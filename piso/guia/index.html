@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Poner el piso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root {
+  --bg: #f3f0e8; --surface: #fffdf7; --surface-2: #e9e3d6; --ink: #15130e; --muted: #4c473d; --line: #cbc2ae;
+  --accent: #0a5a86; --accent-ink: #ffffff; --warn: #a3241a; --warn-bg: #fbe8e3; --ok: #1b6a3a;
+  --scene: #e4ded0; --grid: #b9b09b; --hi: #d96200; --dim: #c0261b; --glue: #f2c200; --screw: #2f5874;
+  --pin-bg: rgba(255, 253, 247, 0.94); --sub-bg: rgba(21, 19, 14, 0.80); --sub-ink: #fffdf7;
+  --c-zoc: #b5562a; --c-int: #1f6fb2; --c-ext: #7b3fa0; --c-tap: #2f7d32; --c-red: #c0261b; --c-gra: #d96200;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12110d; --surface: #1b1a15; --surface-2: #27241d; --ink: #f2ede2; --muted: #bdb4a2; --line: #3d382e;
+    --accent: #6cc2f2; --accent-ink: #08151e; --warn: #ff8b7b; --warn-bg: #3a1914; --ok: #72d79b;
+    --scene: #1d1b16; --grid: #4a4436; --hi: #ff9d45; --dim: #ff6b5c; --glue: #ffd23a; --screw: #9fc8ea;
+    --pin-bg: rgba(27, 26, 21, 0.94); --sub-bg: rgba(0, 0, 0, 0.74); --sub-ink: #f2ede2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12110d; --surface: #1b1a15; --surface-2: #27241d; --ink: #f2ede2; --muted: #bdb4a2; --line: #3d382e;
+  --accent: #6cc2f2; --accent-ink: #08151e; --warn: #ff8b7b; --warn-bg: #3a1914; --ok: #72d79b;
+  --scene: #1d1b16; --grid: #4a4436; --hi: #ff9d45; --dim: #ff6b5c; --glue: #ffd23a; --screw: #9fc8ea;
+  --pin-bg: rgba(27, 26, 21, 0.94); --sub-bg: rgba(0, 0, 0, 0.74); --sub-ink: #f2ede2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); overflow-x: hidden; }
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.06; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 2px 0 6px; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.25rem; margin-top: 14px; }
+p { margin: 8px 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lead { margin: 0; max-width: 68ch; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.big div { background: var(--surface-2); border-radius: 8px; padding: 8px; text-align: center; }
+.big b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; }
+.big span { font-size: 0.8rem; color: var(--muted); }
+
+.player { display: grid; gap: 8px; }
+@media (max-width: 640px) {
+  .player { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+  .player .transport, .player .steps { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .viewer { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+}
+.viewer { position: relative; height: 60vh; height: 60svh; min-height: 300px; max-height: 680px; background: var(--scene); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pin { position: absolute; left: 0; top: 0; max-width: 62%; font-family: var(--font-display); font-weight: 600; font-size: 0.92rem; line-height: 1.15;
+  color: var(--ink); background: var(--pin-bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 5px; padding: 2px 7px; white-space: normal; will-change: transform, opacity; }
+.pin.dim { border-left-color: var(--dim); }
+.pin.dim b { color: var(--dim); }
+.pin.glue { border-left-color: var(--glue); }
+.pin.warn { border-left-color: var(--warn); }
+.pin.int { border-left-color: var(--c-int); }
+.pin.ext { border-left-color: var(--c-ext); }
+.pin.tap { border-left-color: var(--c-tap); }
+.ovtop { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+.ovtop span { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; background: var(--pin-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; max-width: 100%; }
+.sub { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; pointer-events: none; }
+.sub span { display: inline-block; background: var(--sub-bg); color: var(--sub-ink); font-size: 0.95rem; line-height: 1.3; border-radius: 6px; padding: 4px 10px; max-width: 100%; }
+.sub span:empty { display: none; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+[hidden] { display: none !important; }
+
+.transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.transport button, .steps button { font: inherit; font-family: var(--font-display); font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.transport button { padding: 7px 10px; font-size: 1rem; min-height: 40px; }
+.transport button.play { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); min-width: 104px; }
+.transport input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); }
+.transport .clock { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+@media (max-width: 420px) {
+  .transport { grid-template-columns: 1fr auto 1fr; }
+  .transport input[type="range"] { grid-column: 1 / 3; }
+  .transport .clock { grid-column: 3; text-align: right; }
+}
+.steps { display: grid; gap: 4px; }
+.steps .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.steps .ch { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); width: 100%; margin-top: 2px; }
+.steps button { min-width: 38px; height: 36px; padding: 0 6px; font-size: 0.98rem; }
+.steps button[aria-current="step"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.steps button.m2 { min-width: 64px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.card .chap { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.card h2 { margin: 4px 0 6px; }
+.vid { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 0.92rem; }
+dl.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 10px 0; }
+dl.kv dt { font-family: var(--font-display); font-weight: 700; color: var(--muted); }
+dl.kv dd { margin: 0; }
+@media (max-width: 480px) { dl.kv { grid-template-columns: minmax(0, 1fr); gap: 0; } dl.kv dd { margin-bottom: 8px; } }
+.how { padding-left: 1.3em; margin: 8px 0; }
+.how li { margin: 5px 0; }
+.ojo { border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 0 8px 8px 0; padding: 8px 10px; }
+.ojo b { color: var(--warn); }
+.note { font-size: 0.9rem; color: var(--muted); }
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+table.wide { min-width: 560px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+td.n { font-family: var(--font-mono); white-space: nowrap; }
+td a { font-size: 0.8rem; }
+ul.plain, ol.plain { padding-left: 1.2em; margin: 8px 0; }
+ul.plain li, ol.plain li { margin: 5px 0; }
+footer { font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Piso de Cotoni · el pasillo · cómo se pone · 28 nov</div>
+  <h1>Poner el piso, paso a paso</h1>
+  <p class="lead">Igual que las mesas: cada paso en 3D, con qué se hace, las medidas y lo que no hay que hacer. Desde lo que revisas en Constru Depot el lunes hasta el último zócalo. El piso es el KW Rustic Walnut (vinil de clic Uniclick, tablas de <b class="num">121.9 x 17.8 cm</b> y <b class="num">3.2 mm</b>), encima de la cerámica, con las tablas a lo largo, hacia el fondo. Dónde va cada pieza: <a href="../">el plano del piso</a>.</p>
+  <div class="big">
+    <div><b class="num">46.3 m²</b><span>pasillo, gradita y baños</span></div>
+    <div><b class="num">17 cajas</b><span>238 tablas</span></div>
+    <div><b class="num">22 pasos</b><span>de la tienda al último zócalo</span></div>
+  </div>
+  <p class="note">Lo que manda es la hoja de instalación que venga en la caja: si dice algo distinto a esto, hazle caso a la hoja. Lo que no está en una fuente está marcado "sin verificar".</p>
+</header>
+
+<section class="player" aria-label="Animación">
+  <div class="viewer" id="viewer" aria-label="El piso en 3D, paso a paso">
+    <div class="labels" id="labels"></div>
+    <div class="ovtop"><span id="ovStep"></span></div>
+    <div class="sub"><span id="sub"></span></div>
+    <div class="fallback" id="fallback" hidden>No se pudo abrir el 3D en este navegador. Abajo está el texto de cada paso.</div>
+  </div>
+  <div class="transport">
+    <button type="button" id="bPrev" aria-label="Paso anterior">Anterior</button>
+    <button type="button" id="bPlay" class="play" aria-pressed="false">Reproducir</button>
+    <button type="button" id="bNext" aria-label="Paso siguiente">Siguiente</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Avance dentro del paso">
+    <span class="clock num" id="clock"></span>
+  </div>
+  <nav class="steps" id="steps" aria-label="Pasos"></nav>
+</section>
+
+<article class="card" id="card" aria-live="polite"></article>
+
+<section class="card" id="preguntas">
+  <h2>Lo que no sé todavía (dímelo)</h2>
+  <ol class="plain">
+    <li><b>¿Las paredes del pasillo tienen zócalo de cerámica?</b> Si sí, cambia el zócalo (paso 7).</li>
+    <li><b>El alto y el ancho de la gradita</b>, con cinta. El escaneo da unos 3.29 m de orilla y no marca el alto.</li>
+    <li><b>¿El portón tiene riel o guía en el piso?</b> Si sí, el reductor va a su lado, sin taparlo (paso 17).</li>
+    <li><b>El marco de la puerta del baño, ¿es de madera o de metal?</b> Cambia cómo se pasa el piso (paso 8).</li>
+    <li><b>¿El piso entra al baño?</b> Si sí, hace falta 1 caja más (18) y la puerta del baño ya no lleva reductor.</li>
+  </ol>
+</section>
+
+<section class="card" id="tiempo">
+  <h2>El sábado 5 y el domingo 6</h2>
+  <p>Tú y 1 amigo. Ritmo de una persona sin experiencia: de 1.9 a 2.8 m² por hora (EngineerFix); con un ayudante, unas 1.5 veces eso (cálculo mío): <b class="num">2.9 a 4.2 m² por hora</b>. Los 46.3 m² son de <b>11 a 16 horas solo de poner tablas</b>. El zócalo, 0.101 horas por metro (CYPE): unas 3.7 horas.</p>
+  <div class="tw"><table class="wide"><thead><tr><th>Cuándo</th><th>Qué</th><th>Pasos</th></tr></thead><tbody>
+    <tr><td class="n">Sáb 8:00</td><td>Vaciar, barrer, aspirar y trazar (1 a 1.5 h, estimado)</td><td>9 y 10</td></tr>
+    <tr><td class="n">Sáb 9:30</td><td>Marcos de puertas y la primera fila</td><td>8 y 11</td></tr>
+    <tr><td class="n">Sáb 10:30</td><td>Gradita y baños (arriba), después el tramo largo, y de último el pasillo de la entrada, hacia el portón. Comida a la mitad</td><td>12 a 16</td></tr>
+    <tr><td class="n">Sáb 10:00 pm</td><td>Hasta donde llegue. Separadores puestos; nada de zócalo todavía</td><td></td></tr>
+    <tr><td class="n">Dom 12:00</td><td>Terminar las tablas que falten, perfiles (unas 1.5 h, estimado), zócalo (unas 3.7 h), silicón y muebles con fieltros</td><td>15 a 22</td></tr>
+  </tbody></table></div>
+  <p class="ojo"><b>Ojo:</b> el sábado solo alcanza para todo si van al ritmo rápido. Lo seguro es contar con el domingo para terminar tablas, perfiles y zócalo.</p>
+</section>
+
+<section class="card" id="compras">
+  <h2>Lo que hace falta y lo que ya tienes</h2>
+  <h3>Ya lo tienes (consta en tus archivos)</h3>
+  <p>Ingletadora, sierra circular, caladora, taladro, pistola de silicón, lentes, máscara, sargentos y las escuadras grande y chica. El calibrador, el nivel de aluminio de 47" y los lápices de carpintero, si los compraste hoy sábado. No consta si tienes cinta métrica, martillo de hule ni serrucho: van en la lista con "si no tienes".</p>
+  <h3>En Constru Depot, el lunes (con el piso)</h3>
+  <div class="tw"><table class="wide"><thead><tr><th>Qué</th><th>Para qué</th><th>Precio</th><th>Link</th></tr></thead><tbody>
+    <tr><td>Separadores de 10 mm, bolsa de 50 (LE-ESP-10MM)</td><td>La junta con la pared (pasos 11 a 15)</td><td class="n">L57.40</td><td><a href="https://www.construdepot.com/producto/LE-ESP-10MM" target="_blank" rel="noopener">https://www.construdepot.com/producto/LE-ESP-10MM</a></td></tr>
+    <tr><td>Cuarto bocel Rustic Walnut 3/4" x 9' (AC-QTR-3434-RUSTIC-W), solo si las paredes tienen zócalo de cerámica</td><td>Tapar la junta sin quitar el zócalo de cerámica (paso 7)</td><td class="n">L113.61 c/u</td><td><a href="https://www.construdepot.com/producto/AC-QTR-3434-RUSTIC-W" target="_blank" rel="noopener">https://www.construdepot.com/producto/AC-QTR-3434-RUSTIC-W</a></td></tr>
+    <tr><td>Autonivelante Mapei Ultraplan M20 Plus, 50 lb, solo si el nivel da más de 3 mm en 3 m</td><td>Emparejar una parte del piso (paso 5)</td><td class="n">L1,733.82 + ISV</td><td><a href="https://www.construdepot.com/buscar?search=autonivelante" target="_blank" rel="noopener">https://www.construdepot.com/buscar?search=autonivelante</a></td></tr>
+  </tbody></table></div>
+  <h3>En La Mundial (la lista del 24 nov; si la compraste el viernes 27, ya está)</h3>
+  <div class="tw"><table class="wide"><thead><tr><th>Qué</th><th>Para qué</th><th>Precio</th><th>Link</th></tr></thead><tbody>
+    <tr><td>Martillo de hule 16 oz Wadfow WMB7302 (si no tienes)</td><td>Trabar las tablas y buscar baldosas flojas</td><td class="n">L59</td><td><a href="https://lamundial.com/shop/133710-martillo-de-hule-16-oz-mango-de-madera-wadfow-wmb7302-15642" target="_blank" rel="noopener">https://lamundial.com/shop/133710-martillo-de-hule-16-oz-mango-de-madera-wadfow-wmb7302-15642</a></td></tr>
+    <tr><td>Cuchilla tapic 18 mm, 3 piezas, Total THT511836, y repuestos Wadfow WMK1K18</td><td>Rayar y quebrar las tablas (una por persona)</td><td class="n">L33 + L11</td><td><a href="https://lamundial.com/shop/109920-cuchilla-tapic-18mm-3pc-total-tht511836-11056" target="_blank" rel="noopener">https://lamundial.com/shop/109920-cuchilla-tapic-18mm-3pc-total-tht511836-11056</a></td></tr>
+    <tr><td>Cinta métrica 8 m Total TMT126081 (si no tienes)</td><td>Medir las filas y las paredes</td><td class="n">L101</td><td><a href="https://lamundial.com/shop/110167-cinta-metrica-8mtx1-total-tmt126081-10952" target="_blank" rel="noopener">https://lamundial.com/shop/110167-cinta-metrica-8mtx1-total-tmt126081-10952</a></td></tr>
+    <tr><td>Tira línea con bote Wadfow WHX1630</td><td>Trazar la primera fila (paso 9)</td><td class="n">L68</td><td><a href="https://lamundial.com/shop/126441-tira-linea-con-bote-nivel-wdafow-whx1630-16311" target="_blank" rel="noopener">https://lamundial.com/shop/126441-tira-linea-con-bote-nivel-wdafow-whx1630-16311</a></td></tr>
+    <tr><td>Rodilleras Wadfow WKP2102, 2</td><td>Trabajar de rodillas todo el día</td><td class="n">L216</td><td><a href="https://lamundial.com/shop/143117-rodillera-de-construccion-wadfow-wkp2102-16017" target="_blank" rel="noopener">https://lamundial.com/shop/143117-rodillera-de-construccion-wadfow-wkp2102-16017</a></td></tr>
+    <tr><td>Adhesivo de montaje 295 ml (27509)</td><td>La nariz de la gradita y los perfiles si no traen riel. Con el zócalo de clip, 2 tubos (cálculo mío; la lista decía 6 para zócalo pegado)</td><td class="n">L102 c/u</td><td><a href="https://lamundial.com/shop/47166-adhesivo-instantaneo-montaje-295-ml-27509-19281" target="_blank" rel="noopener">https://lamundial.com/shop/47166-adhesivo-instantaneo-montaje-295-ml-27509-19281</a></td></tr>
+    <tr><td>Silicón DAP 08641 transparente 9.8 oz</td><td>Junto al lavamanos y la puerta del baño (paso 21)</td><td class="n">L186</td><td><a href="https://lamundial.com/shop/41618-silicon-tubo-9-8-oz-dap-08641-transparente-23041" target="_blank" rel="noopener">https://lamundial.com/shop/41618-silicon-tubo-9-8-oz-dap-08641-transparente-23041</a></td></tr>
+    <tr><td>Espátula 6.5" Wadfow PT6365</td><td>Rellenar juntas (paso 6)</td><td class="n">L44</td><td><a href="https://lamundial.com/shop/142990-espatula-para-tabla-de-yeso-6-5-wadfow-pt6365-15130" target="_blank" rel="noopener">https://lamundial.com/shop/142990-espatula-para-tabla-de-yeso-6-5-wadfow-pt6365-15130</a></td></tr>
+    <tr><td>Cemento PSP para piso 44 lb Pegamix</td><td>Volver a pegar baldosas flojas. Para las juntas, pregunta por pasta de resane para piso (paso 6)</td><td class="n">L255</td><td><a href="https://lamundial.com/shop/88084-cemento-psp-para-piso-44lb-pegamix-12940" target="_blank" rel="noopener">https://lamundial.com/shop/88084-cemento-psp-para-piso-44lb-pegamix-12940</a></td></tr>
+    <tr><td>Broca para concreto 3/16" Wadfow (2), taco plástico 1/4" (100) y tornillo #8 x 1" (250)</td><td>Rieles de los perfiles y clips del zócalo. La broca tiene que ser la que pida la bolsa del taco</td><td class="n">L19 + L14 + L38</td><td><a href="https://lamundial.com/shop/143451-broca-para-concreto-3-16-x-3-3-8-wadfow-uwmj2k02-14249" target="_blank" rel="noopener">https://lamundial.com/shop/143451-broca-para-concreto-3-16-x-3-3-8-wadfow-uwmj2k02-14249</a></td></tr>
+    <tr><td>Serrucho 16" Total THT55400 (si no tienes)</td><td>Cortar los marcos por abajo (paso 8)</td><td class="n">L89</td><td><a href="https://lamundial.com/shop/109916-serrucho-16-professional-total-tht55400-11803" target="_blank" rel="noopener">https://lamundial.com/shop/109916-serrucho-16-professional-total-tht55400-11803</a></td></tr>
+    <tr><td>Fieltros Prosource, 46 piezas, 3 bolsas (en Larach; La Mundial no tiene)</td><td>Patas de sillas y mesas (paso 22)</td><td class="n">L82 c/u (precio del 28 oct)</td><td><a href="https://www.larachycia.com/p/x/03120442" target="_blank" rel="noopener">https://www.larachycia.com/p/x/03120442</a></td></tr>
+  </tbody></table></div>
+  <p class="note">Precios de las páginas del 24 nov (Constru Depot y La Mundial). La bolsa de los separadores y el cuarto bocel no se han revisado hoy.</p>
+</section>
+
+<footer>
+  <p>Fuentes de cada número: <code>investigacion/piso_fin_de_semana_24nov.md</code> (pasos 1 a 20 con sus fuentes: video de FJ Arquitectos https://www.youtube.com/watch?v=UJ889EHabSI , video de MK https://www.youtube.com/watch?v=piBJ6dHt5DU , YOUFLOOR https://www.youtube.com/watch?v=71KkJWeovQI , DIY Dudes https://www.youtube.com/watch?v=XexN5Z5pVm0 ; guías de Mohawk, Pergo, LifeProof, COREtec, Spectrum, Sawyer, Coretec Europa, Beaulieu y Home Depot; EngineerFix y CYPE para los tiempos), <code>investigacion/piso_construdepot_27nov.md</code> (el piso, los accesorios y la guía de IVC: https://images.homedepot-static.com/catalog/pdfImages/35/35f55e8c-81c0-434d-9588-2bdea29ff31e.pdf ) y el escaneo del local del 17 de agosto (medidas del pasillo, de la gradita y de las paredes). En el 3D, lo muy delgado (el grueso de la tabla, la junta, el silicón) se ve más grueso para que se note; las medidas del pasillo sí están a escala. La gradita está dibujada de 18 cm de alto: no está medida.</p>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+"use strict";
+/* Texto de cada paso: de investigacion/piso_fin_de_semana_24nov.md y piso_construdepot_27nov.md (con sus fuentes). */
+var CHAPS = { A: "A. En la tienda (lunes)", B: "B. Antes del sábado", C: "C. Poner el piso", D: "D. Perfiles y zócalo", E: "E. Al terminar", G: "Listo" };
+var TXT = [
+  { c: "A", t: "Las 17 cajas y el lote", vid: "De dónde sale: su asistente (17 cajas, 238 tablas), su página (3.07 m² por caja, 3.2 mm, capa de 0.3 mm) y el manual de SPC de MK (los lotes).",
+    rows: [["Qué llevas", "La lista de compra (abajo), el calibrador o la cinta, y el teléfono para fotos."], ["El lote", "Cada caja trae una etiqueta con su número de lote: las 17 con el mismo. Toma foto de 2 o 3 etiquetas."], ["La cuenta", "17 cajas de 14 tablas: 238 tablas. Cada caja dice 3.07 m²."], ["Cada tabla", "121.9 x 17.8 cm (48 x 7 pulgadas) y 3.2 mm de grueso."]],
+    how: ["Pide que te bajen las 17 cajas juntas.", "Revisa el número de lote en las 17 etiquetas, antes de pagar.", "Abre una caja y mide una tabla: el largo, el ancho y el grueso con el calibrador.", "Que ninguna caja venga golpeada en las puntas: ahí se quiebra el clic."],
+    ojo: "Cajas de lotes distintos: el tono puede cambiar y la garantía de MK no cubre \"lotes diferentes en una misma área\". Si no hay 17 del mismo lote, no pagues todavía." },
+  { c: "A", t: "¿Rígido o flexible? ¿Trae espuma?", vid: "De dónde sale: IVC (vinil flexible sobre cerámica), Mohawk y LifeProof (SPC rígido), COREtec, Sawyer (espuma). La prueba de doblarla es a ojo, sin fuente.",
+    rows: [["Por qué importa", "Cambia cuánto hay que preparar la cerámica. Constru Depot no sabe si es SPC rígido o vinil flexible (su asistente, 10 nov): lo ves tú."], ["La prueba", "Agarra una tabla de una punta, acostada, con la otra en el aire. Si se cae como tira de hule, es flexible. Si casi no se dobla, es rígida."], ["Si es flexible", "Toda la cerámica se alisa con pasta de cemento, para que no se marquen las juntas (IVC)."], ["Si es rígida", "Solo se rellenan a ras las juntas de más de 6 mm (Mohawk, LifeProof). COREtec pide todas."], ["La espuma", "Voltea la tabla. Si trae espuma pegada abajo, no se pone otra. Si no trae, sobre cerámica no hace falta ninguna."]],
+    how: ["Haz la prueba con 2 tablas de 2 cajas distintas.", "Pide la hoja de instalación de la caja (o tómale foto): manda sobre esta guía.", "Mándame una foto de la tabla doblada y de la cara de abajo."],
+    ojo: "Doble espuma: el piso rebota y se rompe el clic (Mohawk, Sawyer, COREtec)." },
+  { c: "A", t: "Los accesorios, uno por uno", vid: "De dónde sale: el pedido que confirmó su asistente el 28 nov, sus fichas (27 nov) y el plano del pasillo.",
+    rows: [["La lista", "14 zócalos de canaleta de 2.74 m, 10 ángulos internos, 6 externos, 2 tapones derechos, 2 izquierdos, 2 reductores y 2 perfiles de grada (la gradita mide unos 3.29 m y cada perfil 2.40)."], ["Los perfiles", "Reductor y nariz son de la línea KM, hecha para pisos de 5 mm; el tuyo es de 3.2. Pon uno encima de una tabla y mira que asiente sin quedar flojo (sin verificar)."], ["El zócalo", "Pregunta si trae sus clips y cada cuánto van, y míralo de lado: tiene que tapar una junta de 10 a 12 mm (su grueso no está publicado)."], ["El color", "Pon los perfiles Nogal Moderno y el zócalo junto a una tabla. En las fotos de la tienda el zócalo se ve más rojizo que el piso."]],
+    how: ["Cuenta cada accesorio contra la lista de arriba.", "Pregunta si el reductor trae riel y con qué se fija.", "Pregunta cuánto pesa cada caja (para el carro).", "Compra ahí mismo los separadores de 10 mm (bolsa de 50, L57.40)."],
+    ojo: "Si el reductor o la nariz no asientan en 3.2 mm, queda un escalón que se traba con los zapatos: pregunta qué perfil usan con este piso antes de pagar." },
+  { c: "B", t: "Las cajas, 48 horas en el pasillo", vid: "De dónde sale: EngineerFix (\"A minimum of 48 hours\"), Mohawk SolidTech, OMV Deco y Sawyer.",
+    rows: [["Cuándo", "El lunes al llegar (4:30 pm). Del lunes 4:30 pm al sábado 8 am son unas 111 horas: más de las 48 que piden."], ["Cómo", "Cerradas y acostadas, en el pasillo donde van a quedar."]],
+    how: ["Descárgalas acostadas, sin pararlas.", "No las abras hasta el sábado.", "Que no les dé el sol directo ni queden junto a la puerta abierta (consejo mío)."],
+    ojo: "Abrir y poner tablas recién llegadas: se estiran o se encogen después y se abren las juntas." },
+  { c: "B", t: "Revisar el nivel", vid: "De dónde sale: Mohawk y Pergo (1.6 mm bajo una regla de 91 cm), MK (3 mm en 3 m).",
+    rows: [["Con qué", "El nivel de aluminio de 47\" (1.19 m) acostado, y una lámpara atrás."], ["El límite", "Debajo de la regla no puede quedar más de <b>1.6 mm</b> en 91 cm, ni más de <b>3 mm en 3 m</b>."], ["Si da más", "En una parte chica, se rellena el bajo con pasta. En una parte grande: autonivelante (Constru Depot vende Mapei Ultraplan M20 Plus)."]],
+    how: ["Acuesta el nivel a lo largo, a lo ancho y en diagonal, en todo el pasillo.", "Mira la luz que pasa por debajo: donde sea más gruesa que 2 tarjetas juntas, márcalo con masking (una tarjeta mide 0.76 mm).", "Hazlo el lunes en la noche o el martes, para tener tiempo de arreglar."],
+    ojo: "Poner el piso sobre un bajo: el clic trabaja, se abre o truena." },
+  { c: "B", t: "Baldosas flojas y juntas", vid: "De dónde sale: COREtec y Spectrum (baldosas flojas), Mohawk SolidTech Plus y LifeProof (juntas de más de 6 mm), COREtec (todas las juntas), IVC (flexible: alisar todo).",
+    rows: [["Baldosas flojas", "Golpea cada baldosa con el martillo de hule: la que suena hueca se despega y se vuelve a pegar."], ["Juntas", "Rígido: rellena a ras las de más de 6 mm. Flexible: alisa toda la cerámica. Mi consejo: rellena todas las del pasillo, es poco material."], ["Con qué", "Pasta de cemento para resanar piso. El Pegamix PSP de La Mundial es pegamento de cerámica: sirve para las baldosas flojas; para las juntas pregunta por pasta de resane."], ["Cuándo", "A más tardar el miércoles 2 en la noche, para que seque antes del sábado. Cuánto tarda en secar lo dice la bolsa (sin verificar)."]],
+    how: ["Barre y aspira las juntas.", "Llena la junta con la espátula, apretando.", "Pasa la espátula acostada para dejarla a ras con la baldosa.", "Limpia lo que quede encima antes de que seque."],
+    ojo: "Dejar la pasta más alta que la baldosa: es un lomo debajo del piso. Lija los lomos antes del sábado." },
+  { c: "B", t: "¿Hay zócalo de cerámica en las paredes?", vid: "De dónde sale: IVC (\"quarter round can be installed to avoid baseboard removal\") y la ficha del cuarto bocel de Constru Depot.",
+    rows: [["No lo sé", "Dímelo: es la pregunta 1 de abajo."], ["Si no hay", "Va el zócalo de canaleta con clip, como está pedido."], ["Si hay", "Opción 1: dejar el de cerámica y tapar la junta con cuarto bocel Rustic Walnut de 3/4\" (L113.61 la pieza de 9 pies). Opción 2: quitar el de cerámica y poner el de canaleta (más trabajo y polvo)."]],
+    how: ["Mira la orilla de abajo de cada pared del pasillo.", "Si hay, mide su alto y dime cuántos metros tiene."],
+    ojo: "El zócalo de canaleta necesita la pared plana para el clip: encima del de cerámica queda salido." },
+  { c: "B", t: "Marcos y la puerta del baño", vid: "De dónde sale: LifeProof, Mohawk y Pergo (marcos), DIY Dudes y YOUFLOOR (cómo cortarlos), Coretec Europa (la luz de la puerta).",
+    rows: [["Marco de madera", "Se corta por abajo con el serrucho acostado sobre un retazo del piso, para que la tabla pase por debajo con su junta."], ["Marco de metal", "No se corta: se deja la junta y se rellena con silicón 100%."], ["La puerta", "El piso sube unos 3.2 mm. Mide cuánto le queda libre abajo a la puerta del baño: si roza, se cepilla la puerta."]],
+    how: ["Pon un retazo de tabla en el piso, pegado al marco.", "Acuesta el serrucho sobre el retazo y corta el marco a esa altura.", "Saca el pedazo cortado y barre el polvo."],
+    ojo: "Cortar el marco sin el retazo de guía: queda muy alto o muy bajo." },
+  { c: "C", t: "Vaciar, barrer y trazar", vid: "De dónde sale: Sawyer (piso limpio; la garantía de HPM no cubre basura debajo) y el escaneo del 17 ago para la primera fila.",
+    rows: [["El sábado a las 8", "Saca todo del pasillo, barre, aspira y quita la grasa. Nada de piedritas."], ["La raya", "Con el tira línea, una raya a lo largo de la pared de la ventana grande, a 14.7 cm de la pared: 13.5 de la primera fila más 1.2 de junta (paso 10)."]],
+    how: ["Saca muebles y todo lo que haya en el pasillo, la gradita y el lavamanos.", "Barre y aspira dos veces.", "Tira la raya de la primera fila de punta a punta, en el pasillo y aparte arriba, en la gradita."],
+    ojo: "Una piedrita debajo de una tabla se nota al pisar y puede quebrar el clic." },
+  { c: "C", t: "La primera fila y el ancho de la última", vid: "De dónde sale: dirección decidida el 10 nov; arrancar en la pared de la ventana y revisar la última fila (piso_fin_de_semana_24nov.md, pasos 9 y 10); junta de 8 a 12 mm (video de FJ Arquitectos) y 12 mm junto a ventanales (Coretec Europa). Las cuentas son mías con el escaneo.",
+    rows: [["Dirección", "Las tablas a lo largo del pasillo, hacia el fondo. Se empieza en la pared larga de la ventana grande y se avanza hacia la pared de enfrente."], ["Junta", "12 mm en la pared de la ventana (le pega el sol); 10 mm en las demás."], ["El problema", "Con la primera fila entera (17.8 cm), junto a 2 paredes del pasillo de la entrada quedarían tiras de 3.4 y 1.2 cm: muy angostas."], ["El arreglo", "Corta la primera fila a lo largo, a <b>13.5 cm</b> de ancho. Quedan: 12.4 cm junto a la pared del tramo largo, 7.7 y 5.5 cm junto a las 2 paredes del pasillo de la entrada, y 5.4 cm en la muesca del cuartito."], ["Arriba", "La gradita y los baños son otro campo: primera fila de <b>12 cm</b>. Quedan 12.2 cm junto al entrante del lavamanos y, junto al baño, una tira que va de 9.7 cm a casi una tabla entera, porque en el escaneo esa pared no está derecha: se corta en cuña."]],
+    how: ["Con cinta, mide de la pared de la ventana a cada una de esas 4 paredes.", "A cada medida réstale las 2 juntas (12 y 10 mm) y divídela entre 17.8: lo que sobra es el ancho de la última tira.", "Si alguna tira queda de menos de 5 cm, cambia el ancho de la primera fila hasta que todas pasen de 5.", "Mándame las 4 medidas si quieres que lo saque yo."],
+    ojo: "El escaneo se puede equivocar 1 o 2 cm: con estas tiras tan justas, mide con cinta antes de cortar la primera fila." },
+  { c: "C", t: "La primera fila", vid: "De dónde sale: separadores en todo el perímetro (video de MK) y la junta de 8 a 12 mm (video de FJ Arquitectos).",
+    rows: [["Separadores", "Los de 10 mm contra la pared, cada 30 a 40 cm (estimado mío). En la pared de la ventana, 12 mm: un separador y un cartón."], ["La tabla", "Cortada a lo largo a 13.5 cm, con el corte contra la pared (la lengüeta queda hacia afuera, para trabar la siguiente). Hacia dónde va la lengüeta lo dice la hoja de la caja."]],
+    how: ["Empieza en la punta de la gradita y avanza hacia el cuartito.", "Las tablas de la fila, punta con punta, trabadas.", "La última tabla de la fila se corta a la medida, dejando su junta en la pared.", "El pedazo que sobra empieza la fila siguiente, si mide 20 cm o más."],
+    ojo: "Sin separadores el piso no tiene dónde crecer y se levanta." },
+  { c: "C", t: "Trabar: 15 grados y clic", vid: "De dónde sale: video de FJ Arquitectos (15 grados), video de MK (mazo de goma, nunca palanca), LifeProof (no golpear la punta antes del lado largo), LifeProof, COREtec Plus y OMV Deco (20 cm entre juntas).",
+    rows: [["El lado largo", "Mete la lengüeta a unos 15 grados, desliza la tabla hasta la punta de la anterior y bájala hasta oír el clic."], ["La punta", "Asiéntala con golpecitos del martillo de hule sobre un retazo con su ranura."], ["Las juntas", "Las puntas de una fila y la siguiente, separadas <b>al menos 20 cm</b>."], ["El tono", "Saca tablas de 3 o 4 cajas a la vez y revuélvelas (cálculo mío, para que el tono quede parejo)."]],
+    how: ["Primero el lado largo, después la punta.", "Golpes cortos sobre el retazo, nunca directo en la orilla.", "Revisa que la junta cierre sin rendija antes de seguir."],
+    ojo: "Nunca hagas palanca desde la otra punta de la tabla, ni golpees la punta antes de trabar el lado largo: se rompe el clic." },
+  { c: "C", t: "Cortar las tablas", vid: "De dónde sale: videos de FJ Arquitectos y MK (rayar y quebrar), DIY Dudes (en la ingletadora), piso_fin_de_semana_24nov.md (polvo).",
+    rows: [["Recto", "Marca con la escuadra, raya 2 o 3 veces con la cuchilla y quiebra la tabla hacia abajo."], ["En la ingletadora", "También corta, más rápido para muchas tablas. Con mascarilla, de preferencia afuera."], ["Muescas y curvas", "Con la caladora."]],
+    how: ["Mide el largo que falta y réstale la junta de 10 mm.", "Raya con la escuadra apoyada firme.", "Dobla la tabla en la raya: se quiebra limpia.", "Si queda una rebaba, pásale la cuchilla."],
+    ojo: "Cortar con la hoja gastada: la raya se desvía. Cambia el repuesto de la cuchilla seguido." },
+  { c: "C", t: "Esquinas y muescas", vid: "De dónde sale: video de FJ Arquitectos (corte en L); la junta de 10 mm también va en las esquinas (todas las guías).",
+    rows: [["Dónde", "En las esquinas del pasillo de la entrada, el cuartito y el entrante junto al lavamanos (las E y las I del plano)."], ["Cómo", "Presenta la tabla en su lugar, marca dónde choca con la pared, réstale la junta y corta la L con la caladora."]],
+    how: ["Mide desde la última fila hasta la esquina, en las 2 direcciones.", "Pasa las medidas a la tabla y dibuja la L.", "Corta con la caladora, por el lado de afuera de la raya.", "Prueba la tabla antes de trabarla."],
+    ojo: "Pegar la tabla a la esquina sin junta: ahí se levanta." },
+  { c: "C", t: "La última fila", vid: "De dónde sale: YOUFLOOR, capítulo de la última fila (22:19).",
+    rows: [["Medir", "En varios puntos a lo largo de la pared: la pared casi nunca está recta."], ["Cortar", "A lo largo, con la sierra circular o rayando, menos la junta."], ["Meterla", "Con barra tiradora; si no hay, con un retazo y el martillo de hule."]],
+    how: ["Mide la distancia en 3 o más puntos.", "Pasa las medidas a la tabla y une los puntos.", "Corta a lo largo.", "Métela de lado y jálala con la barra hasta que trabe."],
+    ojo: "Una tira de menos de 5 cm se suelta: por eso el paso 10." },
+  { c: "C", t: "La gradita", vid: "De dónde sale: IVC (\"Glue down method is required on all treads, risers\"), el escaneo (3.29 m de orilla) y la regla de los perfiles: fijos a la cerámica, nunca al piso (Beaulieu, Home Depot).",
+    rows: [["Sin medir", "El alto del escalón. La orilla mide unos 3.29 m (escaneo): van 2 perfiles de grada de 2.40 m."], ["Arriba primero", "La gradita y los baños son un campo aparte (primera fila de 12 cm). Las tablas de arriba llegan a 6 a 8 mm de la orilla del escalón."], ["La nariz", "Va fija al escalón: adhesivo de montaje y, si trae, tornillos con taco. El piso de arriba no se pega a ella."], ["El frente", "Si lo cubres, el pedazo de tabla va pegado (IVC pide pegado en gradas). Si no, se queda la cerámica."]],
+    how: ["Pon el piso de arriba, dejando la junta en la orilla.", "Cordón de adhesivo de montaje en la orilla del escalón.", "Asienta la nariz y apriétala; si trae tornillos, atornilla con taco.", "La segunda nariz, a tope con la primera."],
+    ojo: "Una nariz floja es peligrosa: es donde más se pisa. Que el adhesivo cure lo que diga su tubo antes de pisarla." },
+  { c: "C", t: "El portón y la puerta del baño", vid: "De dónde sale: Beaulieu y la guía de T de Home Depot (6 a 8 mm entre riel y piso), Sawyer, y el plano del pasillo.",
+    rows: [["El portón", "El piso termina a 6 a 8 mm de donde va el riel del reductor (1.78 m). Por ahora el reductor baja a la cerámica del café; cuando el café tenga piso, va el perfil T."], ["La puerta del baño", "Igual, con reductor (0.73 m), si el piso no entra al baño."], ["Si el portón tiene riel", "El reductor va a su lado, sin taparlo (sin verificar: dime si tiene)."]],
+    how: ["Marca en el piso la línea del portón.", "Corta las tablas de esa orilla a 6 a 8 mm de la línea.", "Igual en la puerta del baño, debajo de la hoja cerrada."],
+    ojo: "Meter el piso debajo del riel o pegarlo al perfil: el piso ya no se mueve y se levanta." },
+  { c: "D", t: "El reductor", vid: "De dónde sale: Beaulieu, guía de T de Home Depot y Sawyer: el riel se atornilla a la cerámica con taco, nunca al piso.",
+    rows: [["Si trae riel", "El riel se atornilla a la cerámica con taco, en la junta de 6 a 8 mm. La tapa del reductor se presiona sobre el riel y su ala tapa la orilla del piso."], ["Si no trae", "Pregunta en la tienda cómo se fija (sin verificar)."], ["Corte", "A la medida en la ingletadora: 1.78 m el del portón, 0.73 el del baño."]],
+    how: ["Presenta el riel y marca los hoyos.", "Perfora la cerámica con la broca para concreto que pida el taco.", "Mete los tacos y atornilla el riel.", "Presiona la tapa sobre el riel con el martillo de hule y un retazo."],
+    ojo: "Atornillar el riel a través del piso nuevo: lo clavas y ya no se puede mover." },
+  { c: "D", t: "Los clips del zócalo", vid: "De dónde sale: la ficha de Constru Depot (\"zócalo tipo canaleta de PVC con clip\"), LifeProof, Mohawk y OMV Deco (el zócalo va a la pared, nunca al piso).",
+    rows: [["Antes", "Quita todos los separadores."], ["Los clips", "Atornillados a la pared con taco. Cada cuánto van lo dice su bolsa o la tienda (sin verificar)."], ["El zócalo", "Se engancha en los clips. Que apenas toque el piso, sin apretarlo."]],
+    how: ["Saca los separadores de todo el perímetro.", "Marca los clips a la misma altura en cada pared.", "Perfora, mete el taco y atornilla cada clip.", "Presenta el zócalo y engánchalo de un lado al otro."],
+    ojo: "Si el zócalo aprieta el piso hacia abajo, el piso ya no se mueve: déjalo apenas apoyado." },
+  { c: "D", t: "El zócalo, esquina por esquina", vid: "De dónde sale: el plano del pasillo (14 piezas, I1 a I9, E1 a E5, T1 a T4). Los cortes rectos son cálculo mío: las esquinas las tapan los ángulos.",
+    rows: [["Las piezas", "14 de 2.74 m para unos 33.4 m de pared (36.7 con cortes)."], ["Esquinas", "Ángulo interno en las 9 esquinas hacia adentro (I1 a I9) y externo en las 5 que salen (E1 a E5)."], ["Puntas", "Tapón donde el zócalo termina: los 2 lados del portón (T1 y T2) y de la puerta del baño (T3 y T4)."], ["Cortes", "Rectos, a 90°, en la ingletadora."], ["La gradita", "Donde el zócalo de la pared de la ventana sube el escalón, cómo se remata no lo sé: pregúntalo en la tienda (sin verificar)."]],
+    how: ["Empieza en el tapón T2, junto al portón.", "Sigue la pared: tramo recto, ángulo, tramo recto.", "Cada tramo se corta a la medida entre 2 ángulos.", "Termina en el tapón T1, del otro lado del portón."],
+    ojo: "Cortar a 45° como un zócalo de madera: con los ángulos de plástico no hace falta y queda abierto." },
+  { c: "D", t: "Silicón donde hay agua", vid: "De dónde sale: Mohawk, LifeProof y Coretec Europa.",
+    rows: [["Dónde", "Solo un cordón de silicón 100% en la unión del zócalo o del perfil con el piso, junto al lavamanos y la puerta del baño."], ["Dónde no", "La junta de 10 mm no se rellena con nada."]],
+    how: ["Limpia y seca la unión.", "Un cordón delgado y parejo.", "Alísalo con el dedo mojado."],
+    ojo: "Rellenar la junta con silicón o cemento: el piso ya no se mueve." },
+  { c: "E", t: "Fieltros, muebles y limpieza", vid: "De dónde sale: Mohawk, Sawyer, Spectrum, Pergo y LifeProof.",
+    rows: [["Muebles", "Fieltros en todas las patas antes de meterlos. Se levantan, no se arrastran."], ["Limpiar", "Trapeador exprimido y limpiador de pH neutro. Sin cloro ni vapor."]],
+    how: ["Pega los fieltros a sillas, mesas y bancos.", "Mete los muebles levantados.", "Trapea con el trapeador bien exprimido."],
+    ojo: "Agua encharcada o cloro: el piso se mancha y se mete agua por las juntas." },
+  { c: "G", t: "El pasillo terminado", vid: "Todo junto: piso, zócalo, perfiles y la nariz de la gradita. El café y la cocina van después, con otro piso.",
+    rows: [["Resumen", "46.3 m² de piso, 14 zócalos, 9 ángulos internos y 5 externos puestos (y 1 de reserva de cada uno), 4 tapones, 2 reductores y 2 narices."]],
+    how: [], ojo: "" }
+];
+
+/* ================= Motor ================= */
+var DEG = Math.PI / 180;
+var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+function E(t, a, b) { var k = clamp01((t - a) / (b - a)); return k * k * (3 - 2 * k); }
+function lerp(a, b, k) { return a + (b - a) * k; }
+function lerp3(a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
+function tok(n) { return (getComputedStyle(document.documentElement).getPropertyValue(n) || "").trim() || "#888888"; }
+function seeded(seed) { var s = (seed * 9301 + 49297) % 233280; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+/* ---------- El pasillo: escaneo del 17 ago, en cm. x: de la calle (-775) al fondo (+775). z: ventana grande (+) al baño (-). ---------- */
+var WALLS = [
+  [547.7, -123.4, 547.7, -50.6], [147.7, -123.4, 547.8, -123.4], [663.7, -155.1, 663.7, -50.5], [-775.4, -248.8, -351.6, -248.8], [-775.2, 278.5, -344.8, 278.5], [-104.6, -278.7, -104.6, -110.3], [775.4, -272.7, 775.4, -164.1], [-253.0, -278.7, -253.0, -240.9], [147.6, -123.4, -104.6, -123.4], [700.3, -155.1, 661.7, -180.3], [-351.7, -240.8, -351.7, -166.3], [-351.7, 11.3, -351.7, 163.2], [-183.7, 163.2, -183.7, 278.1], [775.4, -164.1, 775.4, 278.1], [-183.8, 278.1, 775.4, 278.1], [-351.8, -240.9, -253.1, -240.9], [661.6, -272.7, 661.6, -180.3], [-775.2, -256.7, -775.2, -233.9], [-775.2, -11.7, -775.2, 278.7], [547.8, -50.6, 663.6, -50.6], [661.6, -272.7, 775.4, -272.7], [663.7, -154.7, 695.2, -157.5], [768.2, -163.9, 775.3, -164.5], [-253.0, -278.7, -104.6, -278.7], [-344.6, 278.3, -183.8, 278.3], [-351.6, 163.1, -183.8, 163.1], [663.7, -155.1, 700.3, -155.1], [-348.2, 163.1, -348.2, 278.5]
+];
+var ZA = [[-351.7, 163.1], [-183.8, 163.1], [-183.8, 278.1], [-104.6, 278.1], [-104.6, -278.7], [-253.0, -278.7], [-253.0, -240.9], [-351.7, -240.9]];
+var ZB = [[-104.6, 278.1], [547.8, 278.1], [547.8, -123.4], [-104.6, -123.4]];
+var ZC = [[547.8, 278.1], [775.4, 278.1], [775.4, -164.5], [663.7, -154.7], [663.7, -50.6], [547.8, -50.6]];
+var ZD = [[-775.2, -248.8], [-351.7, -248.8], [-351.7, 278.5], [-775.2, 278.5]];
+var ZCUART = [[-351.7, 163.1], [-183.8, 163.1], [-183.8, 278.3], [-348.2, 278.3]];
+var ZBANO = [[661.6, -272.7], [775.4, -272.7], [775.4, -164.5], [663.7, -154.7], [661.6, -180.3]];
+/* Zócalo en el orden en que se pone: del tapón T2 (portón) alrededor hasta el tapón T1. y: 1 = arriba de la gradita */
+var ZRUN = [
+  [-351.7, 11.3, -351.7, 163.1, 0], [-351.7, 163.1, -183.8, 163.1, 0], [-183.8, 163.1, -183.8, 278.1, 0], [-183.8, 278.1, 547.8, 278.1, 0], [547.8, 278.1, 775.4, 278.1, 1],
+  [775.4, 278.1, 775.4, -164.5, 1], [775.4, -164.5, 768.2, -163.9, 1], [695.2, -157.5, 663.7, -154.7, 1], [663.7, -154.7, 663.7, -50.6, 1], [663.7, -50.6, 547.8, -50.6, 1],
+  [547.8, -50.6, 547.8, -123.4, 0], [547.8, -123.4, -104.6, -123.4, 0], [-104.6, -123.4, -104.6, -278.7, 0], [-104.6, -278.7, -253.0, -278.7, 0], [-253.0, -278.7, -253.0, -240.9, 0],
+  [-253.0, -240.9, -351.7, -240.9, 0], [-351.7, -240.9, -351.7, -166.3, 0]
+];
+var INT = [[-351.7, 163.1, 0], [-183.8, 278.1, 0], [775.4, 278.1, 1], [775.4, -164.5, 1], [663.7, -154.7, 1], [547.8, -123.4, 0], [-104.6, -278.7, 0], [-253.0, -278.7, 0], [-351.7, -240.9, 0]];
+var EXT = [[-183.8, 163.1, 0], [663.7, -50.6, 1], [547.8, -50.6, 1], [-104.6, -123.4, 0], [-253.0, -240.9, 0]];
+var TAP = [[-351.7, -166.3, 0], [-351.7, 11.3, 0], [695.2, -157.5, 1], [768.2, -163.9, 1]];
+var STEP_H = 18; /* alto de la gradita en el dibujo: sin medir */
+var X_STEP = 547.8, W_PL = 17.78, L_PL = 121.92, T_PL = 0.32;
+
+var viewer = document.getElementById("viewer"), labelsEl = document.getElementById("labels");
+var hasGL = typeof THREE !== "undefined";
+var renderer = null, scene, camera, stepGroup, grid, bench, room, patch, pwall;
+var MAT = {};
+
+function initGL() {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.localClippingEnabled = true;
+  viewer.insertBefore(renderer.domElement, viewer.firstChild);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(tok("--scene"));
+  camera = new THREE.PerspectiveCamera(38, 1, 0.5, 6000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8576, 0.66));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(-90, 240, 140); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(170, 60, -110); scene.add(fill);
+  grid = new THREE.GridHelper(800, 80, new THREE.Color(tok("--grid")), new THREE.Color(tok("--grid"))); scene.add(grid);
+  stepGroup = new THREE.Group(); scene.add(stepGroup);
+  buildMats();
+  bench = new THREE.Group();
+  var top = boxM(210, 5, 90, MAT.bench); top.position.y = -2.5; bench.add(top);
+  [[-98, -38], [-98, 38], [98, -38], [98, 38]].forEach(function (p) { var l = boxM(6, 75, 6, MAT.bench); l.position.set(p[0], -42.5, p[1]); bench.add(l); });
+  scene.add(bench);
+  patch = new THREE.Group();
+  var tl = mesh(boxG(260, 2, 180), MAT.tile); tl.position.y = -1; patch.add(tl);
+  pwall = boxM(260, 60, 10, MAT.wall); pwall.position.set(0, 30, -75); patch.add(pwall);
+  scene.add(patch);
+  room = buildRoom(); scene.add(room);
+}
+
+/* ---------- Texturas ---------- */
+function canvasTex(w, h, draw, repU, repV) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repU, repV); return t;
+}
+function walnut(g, x, y, w, h, rnd) {
+  var tones = ["#4b2e1b", "#563521", "#432816", "#5d3b24"]; g.fillStyle = tones[Math.floor(rnd() * tones.length)]; g.fillRect(x, y, w, h);
+  for (var i = 0; i < 9; i++) { var yy = y + rnd() * h, amp = 1 + rnd() * 3, ph = rnd() * 6; g.strokeStyle = "rgba(196,142,74," + (0.08 + rnd() * 0.22).toFixed(2) + ")"; g.lineWidth = 0.6 + rnd() * 1.6; g.beginPath();
+    for (var k = 0; k <= w; k += 10) { var off = Math.sin(k / 30 + ph) * amp; if (k === 0) g.moveTo(x + k, yy + off); else g.lineTo(x + k, yy + off); } g.stroke(); }
+}
+/* El piso nuevo: 4 filas de 17.78 en 71.12 cm (v) por 243.84 cm (u), puntas separadas 40 a 80 cm */
+function floorTex() {
+  return canvasTex(1024, 300, function (g, w, h) {
+    var rnd = seeded(7), rowH = h / 4, pxcm = w / 243.84, offs = [0, 60, 20, 90];
+    for (var r = 0; r < 4; r++) {
+      for (var s = -1; s < 3; s++) { var x0 = (offs[r] + s * 121.92) * pxcm; walnut(g, x0, r * rowH, 121.92 * pxcm, rowH, rnd); g.fillStyle = "rgba(20,10,4,0.85)"; g.fillRect(x0, r * rowH, 2, rowH); }
+      g.fillStyle = "rgba(20,10,4,0.85)"; g.fillRect(0, r * rowH, w, 2);
+    }
+  }, 1 / 243.84, 1 / 71.12);
+}
+function tileTex() {
+  return canvasTex(256, 256, function (g, w, h) { g.fillStyle = "#d9d1c1"; g.fillRect(0, 0, w, h); g.fillStyle = "#a59d8c"; g.fillRect(0, 0, w, 4); g.fillRect(0, 0, 4, h);
+    var r = seeded(3); for (var i = 0; i < 60; i++) { g.fillStyle = "rgba(150,140,120," + (r() * 0.12).toFixed(2) + ")"; g.fillRect(r() * w, r() * h, 6, 6); } }, 1 / 40, 1 / 40);
+}
+function grainTex(seed) {
+  return canvasTex(256, 64, function (g, w, h) { walnut(g, 0, 0, w, h, seeded(seed)); }, 1 / 60, 1 / 17.78);
+}
+function buildMats() {
+  function std(o) { return new THREE.MeshStandardMaterial(o); }
+  MAT.bench = std({ color: 0x8d7a5c, roughness: 0.9 });
+  MAT.tile = std({ map: tileTex(), roughness: 0.6 });
+  MAT.wall = std({ color: 0xe8e0d0, roughness: 0.95 });
+  MAT.wallCut = std({ color: 0xcfc6b4, roughness: 0.95 });
+  MAT.cafe = std({ color: 0xbdb6a6, roughness: 0.9 });
+  MAT.floor = std({ map: floorTex(), roughness: 0.55 });
+  MAT.plank = std({ map: grainTex(5), roughness: 0.55 });
+  MAT.plank2 = std({ map: grainTex(9), roughness: 0.55 });
+  MAT.box = std({ color: 0xb08a5a, roughness: 0.9 });
+  MAT.label = std({ color: 0xf4f1e8, roughness: 0.8 });
+  MAT.pvc = std({ color: 0x6b3a22, roughness: 0.5 });
+  MAT.km = std({ color: 0x7a6a58, roughness: 0.5 });
+  MAT.foam = std({ color: 0xbfe0b0, roughness: 0.9 });
+  MAT.spacer = std({ color: 0x2f7d32, roughness: 0.6 });
+  MAT.grout = std({ color: 0x8e887c, roughness: 0.9 });
+  MAT.glue = std({ color: new THREE.Color(tok("--glue")), roughness: 0.3, emissive: 0x3a2c00 });
+  MAT.steel = std({ color: 0xa8b0b5, metalness: 0.6, roughness: 0.32 });
+  MAT.alu = std({ color: 0xc9ced2, metalness: 0.5, roughness: 0.35 });
+  MAT.tool = std({ color: 0xe0661f, roughness: 0.5 });
+  MAT.tool2 = std({ color: 0x2f7d6a, roughness: 0.5 });
+  MAT.dark = std({ color: 0x2a2d30, roughness: 0.6 });
+  MAT.rubber = std({ color: 0x1c1c1c, roughness: 0.8 });
+  MAT.hole = new THREE.MeshBasicMaterial({ color: 0x15110c });
+  MAT.pencil = new THREE.MeshBasicMaterial({ color: 0x2b2b2b });
+  MAT.dim = new THREE.MeshBasicMaterial({ color: new THREE.Color(tok("--dim")) });
+  MAT.hi = std({ color: new THREE.Color(tok("--hi")), roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false });
+  MAT.bad = std({ color: 0xc0261b, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false });
+  MAT.light = new THREE.MeshBasicMaterial({ color: 0xfff1b0 });
+  MAT.int = std({ color: new THREE.Color(tok("--c-int")), roughness: 0.5 });
+  MAT.ext = std({ color: new THREE.Color(tok("--c-ext")), roughness: 0.5 });
+  MAT.tap = std({ color: new THREE.Color(tok("--c-tap")), roughness: 0.5 });
+  MAT.red = std({ color: new THREE.Color(tok("--c-red")), roughness: 0.5 });
+  MAT.gra = std({ color: new THREE.Color(tok("--c-gra")), roughness: 0.5 });
+  MAT.felt = std({ color: 0x9c8f7c, roughness: 1 });
+  MAT.table = std({ color: 0xc38f4a, roughness: 0.5 });
+}
+function retheme() {
+  if (!renderer) return;
+  scene.background = new THREE.Color(tok("--scene"));
+  var gc = new THREE.Color(tok("--grid")); if (Array.isArray(grid.material)) grid.material.forEach(function (m) { m.color = gc; }); else grid.material.color = gc;
+  MAT.glue.color = new THREE.Color(tok("--glue")); MAT.dim.color = new THREE.Color(tok("--dim")); MAT.hi.color = new THREE.Color(tok("--hi"));
+  dirty = true;
+}
+
+/* ---------- Geometría ---------- */
+function uvAlong(g, ax) {
+  var a = new THREE.Vector3(ax[0], ax[1], ax[2]).normalize();
+  var ref = Math.abs(a.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  var p1 = new THREE.Vector3().crossVectors(a, ref).normalize(), p2 = new THREE.Vector3().crossVectors(a, p1).normalize();
+  var pos = g.attributes.position, uv = new Float32Array(pos.count * 2), v = new THREE.Vector3();
+  for (var i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); uv[i * 2] = v.dot(a); uv[i * 2 + 1] = v.dot(p1) + v.dot(p2); }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g;
+}
+function shapeOf(pts) { var s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; }
+function prismG(pts, d, ax) { var g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return uvAlong(g, ax || [1, 0, 0]); }
+/* Figura en el plano XZ (puntos [x, z]), de y = 0 a y = th; la u de la textura a lo largo de x y la v a lo largo de z */
+function slabG(pts, th) {
+  var g = new THREE.ExtrudeGeometry(shapeOf(pts.map(function (p) { return [p[0], -p[1]]; })), { depth: th, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
+  var pos = g.attributes.position, uv = new Float32Array(pos.count * 2);
+  for (var i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i); uv[i * 2 + 1] = pos.getZ(i); }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g;
+}
+function boxG(w, h, d, ax) { return uvAlong(new THREE.BoxGeometry(w, h, d), ax || [1, 0, 0]); }
+function boxM(w, h, d, mat) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); }
+function cylM(r, h, mat, seg) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg || 20), mat); }
+function mesh(g, m) { return new THREE.Mesh(g, m); }
+/* Pieza a lo largo de un tramo de pared, del lado del cuarto */
+function seg(a, b, h, t, y0, m) {
+  var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz), s = mesh(boxG(L + t, h, t), m);
+  s.position.set((a[0] + b[0]) / 2, y0 + h / 2, (a[1] + b[1]) / 2); s.rotation.y = -Math.atan2(dz, dx); return s;
+}
+function inPoly(x, z, P) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var xi = P[i][0], zi = P[i][1], xj = P[j][0], zj = P[j][1];
+  if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi)) c = !c; } return c; }
+function lvl(k) { return k ? STEP_H : 0; }
+/* Zócalo de un tramo, corrido hacia el lado del cuarto (la pared mide 11 de grueso) */
+function zocRun(r) {
+  var a = [r[0], r[1]], b = [r[2], r[3]], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz), nx = -dz / L, nz = dx / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+  var sd = [ZA, ZB, ZC].some(function (P) { return inPoly(mx + nx * 15, mz + nz * 15, P); }) ? 1 : -1, o = 7 * sd;
+  return seg([a[0] + nx * o, a[1] + nz * o], [b[0] + nx * o, b[1] + nz * o], 10.16, 3, lvl(r[4]), MAT.pvc);
+}
+
+/* El pasillo en 3D: paredes cortadas a 70 cm, la cerámica, la gradita y el café */
+function buildRoom() {
+  var g = new THREE.Group();
+  [ZA, ZB, ZCUART].forEach(function (z) { var m = mesh(slabG(z, 2), MAT.tile); m.position.y = -2; g.add(m); });
+  var c = mesh(slabG(ZC, STEP_H + 2), MAT.tile); c.position.y = -2; g.add(c);
+  var bn = mesh(slabG(ZBANO, STEP_H + 2), MAT.tile); bn.position.y = -2; g.add(bn);
+  var d = mesh(slabG(ZD, 2), MAT.cafe); d.position.y = -2; g.add(d);
+  WALLS.forEach(function (w) { var hi = Math.min(w[0], w[2]) >= 547.7 ? STEP_H : 0; g.add(seg([w[0], w[1]], [w[2], w[3]], 70 + hi, 11, 0, MAT.wall)); });
+  return g;
+}
+/* El piso nuevo sobre el pasillo (campo A+B abajo y campo C arriba). Devuelve los 2 mallas */
+function newFloor(mat) {
+  var ab = mesh(slabG(ZA, T_PL), mat), b = mesh(slabG(ZB, T_PL), mat), c = mesh(slabG(ZC, T_PL), mat);
+  ab.position.y = 0.05; b.position.y = 0.05; c.position.y = STEP_H + 0.05; add(ab); add(b); add(c); return [ab, b, c];
+}
+/* Material del piso que aparece fila por fila desde la pared de la ventana (z = 278) hacia el baño */
+function revealMat(base) { var m = base.clone(); var p = new THREE.Plane(new THREE.Vector3(0, 0, 1), -400); m.clippingPlanes = [p]; stepDisp.push(m); return { m: m, set: function (z) { p.constant = -z; } }; }
+
+/* ---------- Herramientas y piezas ---------- */
+function plank(L, W, mat) { var m = mesh(boxG(L || L_PL, T_PL, W || W_PL), mat || MAT.plank); return m; }
+function screw(L, r) { var g = new THREE.Group(); r = r || 0.25; var sh = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.4, L, 8), MAT.steel); sh.position.y = -L / 2; g.add(sh); var hd = new THREE.Mesh(new THREE.CylinderGeometry(r * 2.1, r, r * 1.6, 14), MAT.steel); hd.position.y = -r * 0.8; g.add(hd); return g; }
+function drill() { var g = new THREE.Group(); var bit = cylM(0.24, 8, MAT.steel, 10); bit.position.y = 4; g.add(bit); var ch = cylM(1.5, 3.2, MAT.dark, 16); ch.position.y = 9.6; g.add(ch); var body = boxM(6, 16, 7, MAT.tool); body.position.y = 19; g.add(body); var grip = boxM(4, 11, 4.5, MAT.dark); grip.position.set(0, 21, -7); grip.rotation.x = -0.25; g.add(grip); return g; }
+function mallet() { var g = new THREE.Group(); var h = cylM(0.9, 26, MAT.bench, 10); h.position.y = 13; g.add(h); var hd = cylM(2.6, 9, MAT.rubber, 16); hd.rotation.z = Math.PI / 2; hd.position.y = 27; g.add(hd); return g; }
+function cutter() { var g = new THREE.Group(); var b = boxM(1.8, 1.4, 14, MAT.tool); b.position.y = 0.7; g.add(b); var bl = boxM(0.1, 0.9, 1.6, MAT.steel); bl.position.set(0, -0.1, 7.6); g.add(bl); return g; }
+function square() { var g = new THREE.Group(); var a = boxM(30, 0.3, 3, MAT.steel); a.position.set(15, 0.15, 0); g.add(a); var b = boxM(3, 1.6, 20, MAT.dark); b.position.set(-1.5, 0.8, 8.5); g.add(b); return g; }
+function jigsaw() { var g = new THREE.Group(); var shoe = boxM(7, 0.5, 13, MAT.steel); shoe.position.y = 0.25; g.add(shoe); var b = boxM(6, 11, 16, MAT.tool2); b.position.y = 6; g.add(b); var bl = boxM(0.15, 5, 0.8, MAT.steel); bl.position.set(0, -2, 5.5); g.add(bl); return g; }
+function circSaw() { var g = new THREE.Group(); var plate = boxM(15, 0.5, 28, MAT.steel); plate.position.set(-4, 0.25, 0); g.add(plate); var body = boxM(10, 11, 16, MAT.tool); body.position.set(-9, 6.5, 0); g.add(body);
+  var blade = cylM(9.2, 0.25, MAT.steel, 40); blade.rotation.z = Math.PI / 2; blade.position.y = 8.6; g.add(blade); var guard = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 10.2, 2.4, 32, 1, false, 0, Math.PI), MAT.dark); guard.rotation.z = Math.PI / 2; guard.position.y = 8.6; g.add(guard); return g; }
+function miterSaw() {
+  var g = new THREE.Group(); var base = boxM(58, 6, 42, MAT.dark); base.position.set(0, -3, -4); g.add(base);
+  [-15.3, 15.3].forEach(function (x) { var f = boxM(27.4, 7.5, 1.5, MAT.steel); f.position.set(x, 3.75, -9.75); g.add(f); });
+  var tt = cylM(15, 0.6, MAT.steel, 40); tt.position.y = -0.28; g.add(tt);
+  var post = boxM(5, 19, 5, MAT.tool); post.position.set(0, 9.5, -27); g.add(post);
+  var arm = new THREE.Group(); arm.position.set(0, 17, -25); g.add(arm);
+  var blade = cylM(12.7, 0.25, MAT.steel, 48); blade.rotation.z = Math.PI / 2; blade.position.set(0, -8.3, 23); arm.add(blade);
+  var guard = new THREE.Mesh(new THREE.CylinderGeometry(13.6, 13.6, 2.6, 32, 1, false, 0, Math.PI), MAT.tool); guard.rotation.z = Math.PI / 2; guard.position.copy(blade.position); arm.add(guard);
+  var motor = cylM(5, 11, MAT.tool, 20); motor.rotation.z = Math.PI / 2; motor.position.set(7.5, -8.3, 23); arm.add(motor);
+  var hdl = boxM(3, 10, 3, MAT.dark); hdl.position.set(2.5, 1, 31); arm.add(hdl);
+  g.userData.set = function (up) { arm.rotation.x = -0.72 * clamp01(up); }; g.userData.set(1); return g;
+}
+function caliper() { var g = new THREE.Group(); var bar = boxM(1.6, 16, 0.3, MAT.steel); bar.position.set(0, 6, 0); g.add(bar); var fj = boxM(1.6, 0.4, 2, MAT.steel); fj.position.set(0, -0.2, -1); g.add(fj);
+  var sl = new THREE.Group(); g.add(sl); var sj = boxM(1.6, 0.4, 2, MAT.steel); sj.position.set(0, 0.2, -1); sl.add(sj); var bx = boxM(2.6, 4, 0.9, MAT.dark); bx.position.set(0, 2.6, 0.3); sl.add(bx);
+  g.userData.open = function (gap) { sl.position.y = gap; }; g.userData.open(2); return g; }
+function lamp() { var g = new THREE.Group(), b = cylM(3, 1, MAT.dark, 16); b.position.y = 0.5; g.add(b); var p = cylM(0.4, 10, MAT.dark, 8); p.position.y = 5.5; g.add(p); var s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 14, 10), MAT.light); s.position.y = 11; g.add(s); return g; }
+function spacer() { var m = boxM(1.0, 3, 4, MAT.spacer); m.position.y = 1.5; var g = new THREE.Group(); g.add(m); return g; }
+/* Zócalo de canaleta visto de lado: 10.16 de alto (4"), a lo largo de x; la cara contra la pared en z = 0, hacia +z el cuarto */
+function zocaloG(L) { return prismG([[0, 0], [0, 10.16], [1.2, 10.16], [1.2, 9.6], [0.6, 9.6], [0.6, 1.2], [1.6, 0.4], [1.6, 0]], L, [0, 0, 1]); }
+function zocalo(L) { var m = mesh(zocaloG(L), MAT.pvc); m.rotation.y = -Math.PI / 2; var g = new THREE.Group(); g.add(m); return g; }
+/* Reductor visto de lado (rampa), a lo largo de z */
+function reducerG(L) { return prismG([[-2.2, 0], [-2.2, 0.15], [-0.6, 0.75], [1.4, 0.75], [2.2, 0.3], [2.2, 0]], L, [0, 0, 1]); }
+/* Nariz de grada: tapa la orilla de arriba y baja por el frente */
+function noseG(L) { return prismG([[4.2, 0.75], [-1.2, 0.75], [-1.2, -3.2], [-0.4, -3.2], [-0.4, 0], [4.2, 0]], L, [0, 0, 1]); }
+
+/* Raya entre 2 puntos (crece con k) */
+function lineM(a, b, mat, r) {
+  var A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]);
+  var len = A.distanceTo(B), m = new THREE.Mesh(new THREE.CylinderGeometry(r || 0.09, r || 0.09, 1, 6), mat || MAT.pencil);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  m.userData.show = function (k) { k = clamp01(k); m.visible = k > 0.001; m.scale.y = Math.max(0.001, len * k); m.position.copy(A).add(B.clone().sub(A).multiplyScalar(k / 2)); };
+  m.userData.show(1); return m;
+}
+
+/* ---------- Etiquetas en la escena y cotas ---------- */
+var stepLabels = [], stepUpd = [], stepDisp = [], stepCam = null, stepSubs = [], stepEnv = "bench", stepUp = [0, 1, 0];
+function addLabel(html, pos, t0, t1, kind) {
+  var el = document.createElement("div"); el.className = "pin" + (kind ? " " + kind : ""); el.innerHTML = html; el.style.opacity = "0";
+  labelsEl.appendChild(el); var L = { el: el, pos: pos, t0: t0, t1: t1, w: 0, h: 0 }; stepLabels.push(L); return L;
+}
+function dim(a, b, txt, t0, t1, lab, r) {
+  var g = new THREE.Group(); stepGroup.add(g);
+  var rod = lineM(a, b, MAT.dim, r || 0.16); g.add(rod);
+  [a, b].forEach(function (p) { var s = new THREE.Mesh(new THREE.SphereGeometry((r || 0.16) * 2.8, 10, 8), MAT.dim); s.position.set(p[0], p[1], p[2]); g.add(s); });
+  addLabel("<b>" + txt + "</b>", lab || [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], t0, t1, "dim");
+  stepUpd.push(function (t) { var k = E(t, t0, t0 + 0.5) * (t1 >= 999 ? 1 : 1 - E(t, t1 - 0.3, t1)); g.visible = k > 0.01; rod.userData.show(k); });
+  return g;
+}
+function placeLabels(t) {
+  var w = viewer.clientWidth, h = viewer.clientHeight, v = new THREE.Vector3(), on = [];
+  stepLabels.forEach(function (L) {
+    var vis = t >= L.t0 && t <= L.t1, op = vis ? Math.min(E(t, L.t0, L.t0 + 0.35), L.t1 >= 999 ? 1 : 1 - E(t, L.t1 - 0.25, L.t1)) : 0;
+    if (op <= 0.01) { if (L.el.style.opacity !== "0") L.el.style.opacity = "0"; return; }
+    var p = typeof L.pos === "function" ? L.pos(t) : L.pos;
+    v.set(p[0], p[1], p[2]).project(camera);
+    if (v.z > 1 || v.z < -1) { L.el.style.opacity = "0"; return; }
+    if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+    L._x = Math.max(4, Math.min(w - L.w - 4, (v.x + 1) / 2 * w - L.w / 2));
+    L._y = Math.max(36, Math.min(h - L.h - 46, (1 - v.y) / 2 * h - L.h - 6));
+    L._op = op; on.push(L);
+  });
+  on.sort(function (a, b) { return a._y - b._y; });
+  for (var pass = 0; pass < 3; pass++) for (var i = 1; i < on.length; i++) for (var j = 0; j < i; j++) {
+    var A = on[j], B = on[i];
+    if (B._x < A._x + A.w + 4 && A._x < B._x + B.w + 4 && B._y < A._y + A.h + 3 && A._y < B._y + B.h + 3) B._y = A._y + A.h + 3;
+  }
+  on.forEach(function (L) { L.el.style.transform = "translate(" + L._x.toFixed(1) + "px," + Math.min(L._y, h - L.h - 4).toFixed(1) + "px)"; L.el.style.opacity = L._op.toFixed(2); });
+}
+
+/* ---------- Cámara ---------- */
+var man = null, blend = null, curPos = null, curTgt = null;
+function camPath(t) {
+  var K = stepCam || [[0, [140, 110, 160], [0, 20, 0]]];
+  var a = K[0], b = K[K.length - 1];
+  for (var i = 0; i < K.length - 1; i++) { if (t >= K[i][0] && t <= K[i + 1][0]) { a = K[i]; b = K[i + 1]; break; } }
+  if (t < K[0][0]) { a = b = K[0]; } else if (t > K[K.length - 1][0]) { a = b = K[K.length - 1]; }
+  var k = a === b ? 0 : E(t, a[0], b[0]);
+  var tg = lerp3(a[2], b[2], k), ps = lerp3(a[1], b[1], k);
+  var asp = viewer.clientWidth / Math.max(1, viewer.clientHeight), fit = asp < 1.25 ? Math.pow(Math.min(1.25 / asp, 1.9), 0.6) : 1;
+  return { p: [tg[0] + (ps[0] - tg[0]) * fit, tg[1] + (ps[1] - tg[1]) * fit, tg[2] + (ps[2] - tg[2]) * fit], t: tg };
+}
+function applyCam(t, now) {
+  var c;
+  if (man) { var sp = Math.sin(man.phi); c = { p: [man.t[0] + man.r * sp * Math.sin(man.th), man.t[1] + man.r * Math.cos(man.phi), man.t[2] + man.r * sp * Math.cos(man.th)], t: man.t }; }
+  else { c = camPath(t); if (blend) { var k = E(now, blend.start, blend.start + 700); if (k >= 1) blend = null; else { c = { p: lerp3(blend.p, c.p, k), t: lerp3(blend.t, c.t, k) }; dirty = true; } } }
+  var up = man ? [0, 1, 0] : stepUp; camera.up.set(up[0], up[1], up[2]);
+  camera.position.set(c.p[0], c.p[1], c.p[2]); camera.lookAt(c.t[0], c.t[1], c.t[2]); curPos = c.p; curTgt = c.t;
+}
+function startBlend() { if (curPos) blend = { p: curPos.slice(), t: curTgt.slice(), start: performance.now() }; }
+
+/* ================= Cada paso: d = duración; f() arma la escena y registra on(t). Todo depende solo de t. ================= */
+function add(o, parent) { (parent || stepGroup).add(o); return o; }
+function on(fn) { stepUpd.push(fn); }
+function cam(k) { stepCam = k; }
+function subs(l) { stepSubs = l; }
+function env(e) { stepEnv = e; }
+function camUp(v) { stepUp = v; }
+var TOP = [-1, 0, 0]; /* vista desde arriba: la calle arriba y la ventana a la izquierda, como el plano */
+var BUILD = [];
+/* Cámara del pasillo completo, desde arriba */
+var CAM_ROOM = [[0, [210, 1050, 760], [210, 0, 10]]];
+
+/* 1. Las 17 cajas y el lote */
+BUILD.push({ d: 10, f: function () {
+  env("bench");
+  var boxes = [];
+  for (var i = 0; i < 17; i++) { var col = i % 3, row = Math.floor(i / 3); var b = add(mesh(boxG(122, 5, 19), MAT.box)); b.position.set(-30, 2.5 + row * 5.1, -24 + col * 20); boxes.push(b);
+    var lb = add(boxM(0.2, 3.2, 7, MAT.label)); lb.position.set(31.2, 2.5 + row * 5.1, -24 + col * 20); boxes.push(lb); }
+  var hl = add(boxM(0.4, 4, 8, MAT.hi)); var pl = add(plank(121.92, W_PL)); pl.position.set(-30, 0.16, 32);
+  var cal = add(caliper()); cal.userData.open(T_PL);
+  on(function (t) {
+    var k = Math.floor(clamp01((t - 1.5) / 4) * 17); hl.visible = t > 1.5 && t < 5.6; var row = Math.floor(Math.min(16, k) / 3), col = Math.min(16, k) % 3; hl.position.set(31.4, 2.5 + row * 5.1, -24 + col * 20);
+    pl.visible = t > 6; cal.visible = t > 6.4; cal.position.set(30.5, 0.2, 32 + W_PL / 2 + 1.0); cal.userData.open(lerp(1.5, T_PL, E(t, 6.6, 7.6)));
+  });
+  addLabel("17 cajas de 14 tablas: 238", [-30, 33, -4], 0.4, 6);
+  addLabel("La etiqueta de cada caja: el mismo número de lote en las 17", function (t) { return [32, 2.5 + Math.floor(Math.min(16, Math.floor(clamp01((t - 1.5) / 4) * 17)) / 3) * 5.1 + 6, 0]; }, 1.5, 6);
+  addLabel("Mide una tabla: 121.9 x 17.8 cm", [-30, 6, 44], 6.4, 999);
+  addLabel("<b>3.2 mm</b> de grueso con el calibrador", [31, 10, 44], 7.2, 999, "dim");
+  cam([[0, [110, 70, 120], [-10, 12, 0]], [1.4, [120, 30, 50], [30, 12, -4]], [6, [90, 45, 120], [5, 4, 25]], [10, [80, 40, 110], [10, 3, 28]]]);
+  subs([[0, "Las 17 cajas juntas, antes de pagar"], [1.5, "Revisa el lote en las 17 etiquetas"], [6.2, "Abre una y mide una tabla"]]);
+} });
+
+/* 2. ¿Rígido o flexible? ¿Trae espuma? */
+BUILD.push({ d: 12, f: function () {
+  env("bench");
+  var N = 12, segL = L_PL / N, segs = [], root = add(new THREE.Group());
+  for (var i = 0; i < N; i++) { var s = mesh(boxG(segL + 0.05, T_PL, W_PL), MAT.plank); root.add(s); segs.push(s); }
+  var foam = add(new THREE.Group()); for (var j = 0; j < N; j++) { var f = boxM(segL, 0.15, W_PL, MAT.foam); foam.add(f); }
+  var hand = add(boxM(8, 4, 10, MAT.tool2));
+  function pose(droop, flip) {
+    var x = 0, y = 0, a = 0;
+    for (var i = 0; i < N; i++) { var k = i / (N - 1); a = -droop * Math.pow(k, 1.6); var cx = x + Math.cos(a) * segL / 2, cy = y + Math.sin(a) * segL / 2;
+      segs[i].position.set(cx, cy, 0); segs[i].rotation.set(flip ? Math.PI : 0, 0, a);
+      foam.children[i].position.set(cx, cy + (flip ? 0.24 : -0.24), 0); foam.children[i].rotation.set(0, 0, a); x += Math.cos(a) * segL; y += Math.sin(a) * segL; }
+  }
+  on(function (t) {
+    var flex = E(t, 0.8, 2.6) * (1 - E(t, 4.4, 5.0)), rig = E(t, 5.4, 6.4) * (1 - E(t, 8.2, 8.6));
+    var flip = t > 9.0;
+    root.position.set(-50, 20, 0); foam.position.copy(root.position); foam.visible = flip && t > 9.6;
+    pose(flex * 1.15 + rig * 0.06, flip);
+    hand.position.set(-48, 22, 0);
+  });
+  addLabel("Se cae como tira de hule: <b>flexible</b>. Toda la cerámica se alisa (IVC)", [10, -10, 0], 1.4, 4.6, "warn");
+  addLabel("Casi no se dobla: <b>rígido</b>. Solo juntas de más de 6 mm", [20, 26, 0], 5.6, 8.4);
+  addLabel("Agárrala de una punta, la otra en el aire", [-48, 30, 0], 0.2, 2.2);
+  addLabel("Voltéala: ¿trae espuma pegada? Entonces no se pone otra", [0, 28, 0], 9.6, 999);
+  cam([[0, [10, 30, 150], [0, 8, 0]], [9, [10, 30, 150], [0, 8, 0]], [12, [30, 60, 70], [10, 20, 0]]]);
+  subs([[0, "La prueba: una tabla agarrada de una punta"], [5.2, "Si casi no se dobla, es rígida"], [9.2, "La cara de abajo: ¿trae espuma?"]]);
+} });
+
+/* 3. Los accesorios, uno por uno */
+BUILD.push({ d: 12, f: function () {
+  env("bench");
+  var z1 = add(zocalo(60)); z1.position.set(-80, 0, -30);
+  var ai = add(boxM(4, 10.2, 4, MAT.pvc)); ai.position.set(-6, 5.1, -30);
+  var ae = add(boxM(4, 10.2, 4, MAT.pvc)); ae.position.set(4, 5.1, -30);
+  var ta = add(boxM(1.6, 10.2, 3, MAT.pvc)); ta.position.set(14, 5.1, -30);
+  var pl = add(plank(80, W_PL)); pl.position.set(-30, 0.16, 18);
+  var red = add(mesh(reducerG(50), MAT.km)); red.rotation.y = Math.PI / 2; red.position.set(30, 0, 22);
+  var nose = add(mesh(noseG(50), MAT.km)); nose.rotation.y = Math.PI / 2; nose.position.set(30, 3.2, -6);
+  var clip = add(boxM(2, 3, 1.2, MAT.dark)); clip.position.set(24, 1.5, -30);
+  on(function (t) { var k = E(t, 6.5, 8); red.position.set(lerp(30, -30, k), lerp(0, T_PL, k), lerp(22, 18 + W_PL / 2 + 2.2, k)); });
+  addLabel("Zócalo de canaleta: 14 de 2.74 m. ¿Trae clips? ¿Tapa 12 mm?", [-60, 14, -30], 0.4, 6);
+  addLabel("Ángulo interno (10) y externo (6)", [0, 14, -30], 1.4, 6);
+  addLabel("Tapones: 2 derechos y 2 izquierdos", [16, 18, -30], 2.4, 6);
+  addLabel("Perfil de grada (2): hecho para 5 mm", [30, 8, -6], 3.4, 6.5);
+  addLabel("Reductor (2) encima de una tabla de 3.2 mm: ¿asienta?", function () { return [red.position.x, 8, red.position.z]; }, 7, 999, "warn");
+  addLabel("Color: el zócalo y los perfiles junto a una tabla", [-50, 6, 18], 9, 999);
+  cam([[0, [0, 80, 90], [-20, 4, -16]], [6.2, [10, 35, 75], [-20, 2, 18]], [12, [0, 70, 100], [-20, 3, 0]]]);
+  subs([[0, "Cuenta cada accesorio contra la lista"], [6.4, "El reductor y la nariz son para 5 mm: pruébalos en una tabla"], [9, "Y el color, junto a una tabla"]]);
+} });
+
+/* 4. Las cajas, 48 horas en el pasillo */
+BUILD.push({ d: 9, f: function () {
+  env("room");
+  var bx = [];
+  for (var i = 0; i < 17; i++) { var st = Math.floor(i / 5), k = i % 5; var b = add(mesh(boxG(122, 5, 19), MAT.box)); b.position.set(60 + st * 135 * 0 + (st % 2) * 135, 2.5 + k * 5.1, 90 - Math.floor(st / 2) * 26); bx.push(b); }
+  on(function (t) { bx.forEach(function (b, i) { var kk = E(t, 0.4 + i * 0.12, 0.9 + i * 0.12); b.visible = kk > 0.01; b.scale.y = Math.max(0.01, kk); }); });
+  addLabel("17 cajas, cerradas y acostadas, en el pasillo donde van", [130, 40, 80], 2.4, 999);
+  addLabel("Lunes 4:30 pm al sábado 8 am: unas 111 horas (piden 48)", [130, 10, -60], 4.2, 999);
+  addLabel("Sin sol directo ni la puerta abierta al lado (consejo mío)", [-300, 20, 0], 6.0, 999);
+  cam([[0, CAM_ROOM[0][1], CAM_ROOM[0][2]], [3, [220, 320, 360], [130, 0, 60]], [9, [240, 260, 330], [130, 0, 60]]]);
+  subs([[0, "Descárgalas en el pasillo"], [2.6, "Cerradas y acostadas hasta el sábado"]]);
+} });
+
+/* 5. Revisar el nivel */
+BUILD.push({ d: 11, f: function () {
+  env("patch");
+  var lev = add(boxM(119, 6, 2.5, MAT.alu)), bub = add(boxM(5, 1.2, 2.6, MAT.screen || MAT.light)), lp = add(lamp());
+  var gap = add(boxM(40, 0.4, 2.4, MAT.light));
+  on(function (t) {
+    var rot = t < 6 ? 0 : -45 * DEG * E(t, 6, 7.2); lev.rotation.y = rot; bub.rotation.y = rot;
+    lev.position.set(0, 3.4, 0); bub.position.set(0, 6.5, 0);
+    gap.visible = t > 2 && t < 6; gap.position.set(10, 0.2, 0);
+    lp.position.set(10, 0, -30);
+  });
+  addLabel("Nivel de 1.19 m acostado; la lámpara atrás", [0, 16, 0], 0.3, 2.6);
+  addLabel("La luz que pasa debajo: máximo <b>1.6 mm</b> en 91 cm", [10, 6, 10], 2.4, 6, "dim");
+  addLabel("Y no más de 3 mm en 3 m", [-40, 10, 10], 3.8, 6);
+  addLabel("A lo largo, a lo ancho y en diagonal", [0, 18, 0], 6.2, 999);
+  addLabel("Donde pasa de eso, márcalo con masking", [40, 6, 30], 8, 999);
+  cam([[0, [20, 40, 120], [0, 2, 0]], [2.2, [20, 6, 60], [10, 1, 0]], [6, [40, 120, 160], [0, 2, 0]], [11, [40, 140, 170], [0, 2, 0]]]);
+  subs([[0, "El nivel acostado sobre la cerámica"], [2.4, "Mira cuánta luz pasa por debajo"], [6.2, "Muévelo en todas las direcciones"]]);
+} });
+
+/* 6. Baldosas flojas y juntas */
+BUILD.push({ d: 12, f: function () {
+  env("patch");
+  var ml = add(mallet()), bad = add(boxM(39.4, 0.3, 39.4, MAT.bad)), sp = add(boxM(16.5, 0.2, 6, MAT.steel)), spH = add(boxM(2, 10, 1.5, MAT.dark));
+  var fill = add(boxM(1, 0.35, 0.8, MAT.grout));
+  on(function (t) {
+    var hits = [[-60, -20], [-20, -20], [20, -20], [60, -20]], i = Math.min(3, Math.floor(clamp01((t - 0.3) / 4.8) * 4)), ph = ((t - 0.3) * 4) % 1;
+    ml.visible = t < 5.4; ml.position.set(hits[i][0], 3 + Math.abs(Math.sin(ph * Math.PI)) * 8, hits[i][1]); ml.rotation.z = Math.PI / 2;
+    bad.visible = t > 3.2 && t < 5.6; bad.position.set(20, 0.2, -20);
+    var k = E(t, 6.2, 10.5); sp.visible = spH.visible = t > 5.8; sp.position.set(lerp(-100, 100, k), 0.6, 0); sp.rotation.y = Math.PI / 2; spH.position.set(sp.position.x, 6, 2);
+    fill.visible = t > 6.2; fill.scale.x = Math.max(1, 200 * k); fill.position.set(-100 + 100 * k, 0.05, 0);
+  });
+  addLabel("Golpecitos con el martillo de hule en cada baldosa", [0, 14, -20], 0.3, 3.2);
+  addLabel("La que suena hueca: se despega y se pega otra vez", [20, 6, -20], 3.2, 5.6, "warn");
+  addLabel("Junta llena a ras con la espátula", function () { return [sp.position.x, 8, 0]; }, 6.4, 999);
+  addLabel("Rígido: las de más de 6 mm. Flexible: toda la cerámica", [-40, 4, 40], 8, 999);
+  cam([[0, [40, 70, 110], [10, 0, -15]], [5.6, [20, 50, 80], [0, 0, 0]], [12, [10, 45, 75], [0, 0, 0]]]);
+  subs([[0, "Busca baldosas flojas con el martillo de hule"], [6, "Rellena las juntas a ras, a más tardar el miércoles"]]);
+} });
+
+/* 7. ¿Hay zócalo de cerámica en las paredes? */
+BUILD.push({ d: 11, f: function () {
+  env("wall");
+  var cz = add(boxM(240, 10, 0.8, MAT.tile)); cz.position.set(0, 5, -69.6);
+  var fl = add(plank(240, 40, MAT.floor)); fl.position.set(0, 0.16, -48.2);
+  var qr = add(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 238, 12, 1, false, Math.PI, Math.PI / 2), MAT.pvc)); qr.rotation.z = Math.PI / 2; qr.position.set(0, 0.32, -69.2);
+  var zc = add(zocalo(238)); zc.position.set(0, 0, -70);
+  on(function (t) { qr.visible = t > 3 && t < 6.6; cz.visible = t < 7; zc.visible = t > 7.4; zc.position.y = lerp(12, 0, E(t, 7.4, 8.6)); });
+  addLabel("¿Tu pared tiene un zócalo de cerámica así? Dímelo", [0, 14, -69], 0.3, 3);
+  addLabel("Si sí: se deja y se tapa la junta con cuarto bocel (IVC)", [40, 6, -66], 3.2, 6.6);
+  addLabel("Si no: el zócalo de canaleta con clip, el que pediste", [-40, 16, -66], 7.6, 999);
+  cam([[0, [60, 40, 60], [0, 5, -66]], [11, [50, 30, 45], [0, 4, -68]]]);
+  subs([[0, "Mira la orilla de abajo de cada pared"], [3.2, "Opción: cuarto bocel encima de la junta"], [7.4, "Sin zócalo de cerámica: el de canaleta"]]);
+} });
+
+/* 8. Marcos y la puerta del baño */
+BUILD.push({ d: 11, f: function () {
+  env("patch");
+  var jam = add(boxM(6, 80, 12, MAT.wallCut)); jam.position.set(0, 40, 0);
+  var scrap = add(plank(30, W_PL)); scrap.position.set(-20, 0.16, 0);
+  var saw = add(new THREE.Group()); var bl = boxM(40, 0.1, 9, MAT.steel); bl.position.set(-20, 0, 0); saw.add(bl); var hd = boxM(10, 4, 3, MAT.tool); hd.position.set(-42, 2, 0); saw.add(hd);
+  var cut = add(boxM(6.2, 0.35, 12.2, MAT.hole));
+  var newP = add(plank(60, W_PL, MAT.plank2));
+  on(function (t) {
+    var k = E(t, 1.5, 5); saw.visible = t > 1.2 && t < 5.6; saw.position.set(lerp(-6, 6, (Math.sin(t * 9) + 1) / 2) - 3 + k * 2, T_PL + 0.05, 0);
+    cut.visible = t > 5; cut.position.set(0, 0.17, 0);
+    newP.visible = t > 6; newP.position.set(lerp(-60, -27, E(t, 6, 8)), 0.16, 0);
+  });
+  addLabel("Retazo de tabla en el piso, pegado al marco", [-20, 4, 12], 0.3, 2.6);
+  addLabel("Serrucho acostado sobre el retazo: corta el marco por abajo", [0, 10, 10], 1.6, 5.4);
+  addLabel("La tabla pasa por debajo, con su junta", [-30, 6, 12], 6.4, 999);
+  addLabel("Marco de metal: no se corta; junta y silicón", [10, 30, 10], 8.4, 999, "warn");
+  cam([[0, [50, 30, 60], [0, 4, 0]], [11, [40, 22, 50], [-6, 2, 0]]]);
+  subs([[0, "Marco de madera: se corta por abajo"], [6.2, "La tabla entra debajo del marco"], [8.4, "Y revisa que la puerta del baño no roce: el piso sube 3.2 mm"]]);
+} });
+
+/* 9. Vaciar, barrer y trazar */
+BUILD.push({ d: 9, f: function () {
+  env("room");
+  var zL = 278.1 - 1.2 - 13.5;
+  var ln = add(lineM([X_STEP, 0.4, zL], [-183.8, 0.4, zL], MAT.dim, 2.2));
+  var ln2 = add(lineM([775.4, STEP_H + 0.4, 278.1 - 1.2 - 12], [X_STEP, STEP_H + 0.4, 278.1 - 1.2 - 12], MAT.dim, 2.2));
+  on(function (t) { ln.userData.show(E(t, 3, 6)); ln2.userData.show(E(t, 6, 7.5)); });
+  addLabel("Todo afuera; barre y aspira 2 veces", [200, 30, 0], 0.3, 3);
+  addLabel("La raya a 14.7 cm de la ventana: 13.5 de la fila + 1.2 de junta", [180, 20, zL], 3.2, 999, "dim");
+  addLabel("Arriba (gradita y baños): a 13.2 cm", [660, STEP_H + 20, 250], 6, 999, "dim");
+  camUp(TOP);
+  cam([[0, [212, 1380, 0], [212, 0, 0]], [3, [212, 1380, 0], [212, 0, 0]], [4.2, [180, 700, 150], [180, 0, 150]], [9, [180, 700, 150], [180, 0, 150]]]);
+  subs([[0, "El sábado a las 8: pasillo vacío y limpio"], [3.2, "Tira la raya de la primera fila"]]);
+} });
+
+/* 10. La primera fila y el ancho de la última */
+BUILD.push({ d: 14, f: function () {
+  env("room");
+  var zs = [], z = 278.1 - 1.2 - 13.5; while (z > -280) { zs.push(z); z -= W_PL; }
+  function segsAt(zz, P) { var out = [], inside = false, xs = 0; for (var x = -360; x <= 790; x += 2) { var ins = P.some(function (Q) { return inPoly(x, zz, Q); }); if (ins && !inside) { xs = x; inside = true; } if (!ins && inside) { out.push([xs, x - 2]); inside = false; } } if (inside) out.push([xs, 788]); return out; }
+  var lines = [];
+  zs.forEach(function (zz, i) { segsAt(zz, [ZA, ZB]).forEach(function (s) { var m = add(lineM([s[0], 0.5, zz], [s[1], 0.5, zz], MAT.pencil, 0.9)); lines.push([m, i]); }); });
+  var zc = 278.1 - 1.2 - 12, zsc = []; while (zc > -170) { zsc.push(zc); zc -= W_PL; }
+  zsc.forEach(function (zz, i) { segsAt(zz, [ZC]).forEach(function (s) { var m = add(lineM([s[0], STEP_H + 0.5, zz], [s[1], STEP_H + 0.5, zz], MAT.pencil, 0.9)); lines.push([m, i]); }); });
+  var strips = [
+    { p: [[-104.6, -110.0], [547.8, -110.0], [547.8, -122.4], [-104.6, -122.4]], y: 0.6, txt: "12.4 cm", at: [220, 2, -116] },
+    { p: [[-253.0, -270.0], [-104.6, -270.0], [-104.6, -277.7], [-253.0, -277.7]], y: 0.6, txt: "7.7 cm", at: [-180, 2, -274] },
+    { p: [[-351.7, -234.4], [-253.0, -234.4], [-253.0, -239.9], [-351.7, -239.9]], y: 0.6, txt: "5.5 cm", at: [-300, 2, -237] },
+    { p: [[-351.7, 162.1], [-183.8, 162.1], [-183.8, 156.7], [-351.7, 156.7]], y: 0.6, txt: "5.4 cm (muesca)", at: [-270, 2, 159] },
+    { p: [[547.8, -37.4], [663.7, -37.4], [663.7, -49.6], [547.8, -49.6]], y: STEP_H + 0.6, txt: "12.2 cm", at: [605, STEP_H + 2, -43] },
+    { p: [[663.7, -143.8], [775.4, -143.8], [775.4, -153.5], [663.7, -153.5]], y: STEP_H + 0.6, txt: "9.7 cm", at: [720, STEP_H + 2, -148] }
+  ];
+  var first = add(mesh(slabG([[-183.8, 276.9], [547.8, 276.9], [547.8, 263.4], [-183.8, 263.4]], 0.6), MAT.hi)); first.position.y = 0.2;
+  var firstC = add(mesh(slabG([[547.8, 276.9], [775.4, 276.9], [775.4, 264.9], [547.8, 264.9]], 0.6), MAT.hi)); firstC.position.y = STEP_H + 0.2;
+  strips.forEach(function (s) { var m = add(mesh(slabG(s.p, 0.6), MAT.bad)); m.position.y = s.y; s.m = m; });
+  on(function (t) {
+    lines.forEach(function (L) { L[0].userData.show(E(t, 1.2 + L[1] * 0.06, 1.8 + L[1] * 0.06)); });
+    first.visible = t > 0.4; firstC.visible = t > 0.8; strips.forEach(function (s, i) { s.m.visible = t > 4.5 + i * 0.6; });
+  });
+  addLabel("Primera fila cortada a <b>13.5 cm</b>, contra la ventana (12 mm de junta)", [180, 10, 270], 0.4, 999, "dim");
+  addLabel("Arriba: primera fila de <b>12 cm</b>", [690, STEP_H + 10, 270], 1.2, 999, "dim");
+  strips.forEach(function (s, i) { addLabel("<b>" + s.txt + "</b>", s.at, 4.6 + i * 0.6, 999, "dim"); });
+  addLabel("Con la fila entera quedarían 3.4 y 1.2 cm aquí: muy angostas", [-300, 20, -255], 9, 12.4, "warn");
+  addLabel("Mide con cinta antes: el escaneo puede fallar 1 o 2 cm", [200, 30, 0], 12, 999, "warn");
+  camUp(TOP);
+  cam([[0, [212, 1380, 0], [212, 0, 0]], [8.6, [212, 1380, 0], [212, 0, 0]], [9.4, [-228, 400, -205], [-228, 0, -205]], [12, [-228, 400, -205], [-228, 0, -205]], [14, [212, 1380, 0], [212, 0, 0]]]);
+  subs([[0, "Las filas van a lo largo, desde la ventana"], [4.6, "Así quedan las últimas tiras junto a cada pared"], [9.2, "En el pasillo de la entrada es donde quedan justas"]]);
+} });
+
+/* 11. La primera fila */
+BUILD.push({ d: 10, f: function () {
+  env("wall");
+  var sps = []; [-100, -60, -20, 20, 60, 100].forEach(function (x) { var s = add(spacer()); s.position.set(x, 0, -69.5); sps.push(s); });
+  var p1 = add(plank(121.92, 13.5)), p2 = add(plank(121.92, 13.5, MAT.plank2));
+  on(function (t) {
+    sps.forEach(function (s, i) { s.visible = t > 0.4 + i * 0.25; });
+    p1.position.set(lerp(-60, -60.96 + 0.5, E(t, 2.5, 3.6)), lerp(20, 0.16, E(t, 2.5, 3.6)), -68.8 + 1.2 - 1.0 + 6.75 + 0.2);
+    p2.visible = t > 4.4; p2.position.set(lerp(140, 60.96 + 0.5, E(t, 4.6, 6.2)), 0.16, p1.position.z);
+  });
+  addLabel("Separadores contra la pared: 10 mm (12 en la ventana)", [0, 10, -69], 0.4, 3.4);
+  addLabel("Primera fila de 13.5 cm, el corte contra la pared", [-60, 8, -55], 3.4, 999);
+  addLabel("Hacia dónde va la lengüeta: lo dice la hoja de la caja", [60, 10, -55], 6.4, 999);
+  dim([-120, 1, -69.5], [-120, 1, -68.3], "12 mm", 1.2, 999, [-125, 6, -66], 0.08);
+  cam([[0, [-60, 50, 40], [-30, 2, -66]], [4, [40, 60, 60], [0, 2, -62]], [10, [30, 50, 55], [0, 2, -62]]]);
+  subs([[0, "Separadores en toda la pared"], [3.6, "La primera fila, punta con punta"], [6.4, "El pedazo que sobra empieza la fila siguiente"]]);
+} });
+
+/* 12. Trabar: 15 grados y clic */
+BUILD.push({ d: 12, f: function () {
+  env("patch");
+  var r1a = add(plank()), r1b = add(plank(121.92, W_PL, MAT.plank2)); r1a.position.set(-61, 0.16, -20); r1b.position.set(61, 0.16, -20);
+  var piv = add(new THREE.Group()); var p = plank(121.92, W_PL, MAT.plank2); p.position.set(0, 0, W_PL / 2); piv.add(p);
+  var blk = add(plank(25, W_PL)), ml = add(mallet());
+  on(function (t) {
+    var ang = 15 * DEG * (1 - E(t, 2.6, 3.6));
+    piv.position.set(lerp(-40, -21, E(t, 1.0, 2.4)), 0.16, -20 + W_PL / 2); piv.rotation.x = -ang;
+    blk.visible = ml.visible = t > 4.4 && t < 8.4; blk.position.set(-21 - 60.96 - 13, 0.16, -2.2); var ph = ((t - 4.4) * 3) % 1;
+    ml.position.set(-21 - 60.96 - 27 - Math.abs(Math.sin(ph * Math.PI)) * 6, 2.6, -2.2); ml.rotation.z = Math.PI / 2;
+  });
+  addLabel("El lado largo a unos <b>15 grados</b>; bájala hasta el clic", [-21, 12, -5], 0.6, 4);
+  addLabel("La punta: golpecitos sobre un retazo, nunca en la orilla", [-100, 10, -5], 4.4, 8.4, "warn");
+  dim([0, 1, -11], [40, 1, -11], "20 cm o más", 8.6, 999, [20, 6, -2]);
+  addLabel("Nunca palanca desde la otra punta", [40, 8, 10], 9.6, 999, "warn");
+  cam([[0, [-30, 40, 70], [-20, 1, -10]], [4.2, [-110, 30, 50], [-90, 1, -10]], [8.4, [10, 70, 60], [10, 1, -10]], [12, [10, 70, 60], [10, 1, -10]]]);
+  subs([[0, "Primero el lado largo, inclinado"], [4.4, "Después la punta, con el retazo"], [8.6, "Las puntas de una fila y la siguiente, separadas"]]);
+} });
+
+/* 13. Cortar las tablas */
+BUILD.push({ d: 11, f: function () {
+  env("bench");
+  var keep = add(plank(80)), off = add(new THREE.Group()), offP = plank(41.92); offP.position.x = 20.96; off.add(offP);
+  var sq = add(square()), ct = add(cutter()), ln = add(lineM([20, 0.34, -W_PL / 2], [20, 0.34, W_PL / 2], MAT.pencil, 0.05));
+  var ms = add(miterSaw());
+  on(function (t) {
+    keep.position.set(-20, 0.16, 0); off.position.set(20, 0.16, 0);
+    sq.visible = t < 5; sq.position.set(20.2, 0.32, -W_PL / 2 - 1.5); sq.rotation.y = -Math.PI / 2;
+    var pass = (t - 1.2) / 1.1; ct.visible = t > 1.0 && t < 4.6; ct.position.set(19.6, 0.4, lerp(-W_PL / 2 - 4, W_PL / 2 + 4, pass % 1)); ct.rotation.y = 0;
+    ln.userData.show(E(t, 1.2, 2.2));
+    off.rotation.z = -0.5 * E(t, 5, 6.2);
+    ms.visible = t > 7; ms.position.set(70, 0, 0); ms.userData.set(1 - E(t, 8, 9.4));
+  });
+  addLabel("Raya con la escuadra, 2 o 3 pasadas de cuchilla", [20, 8, 0], 0.6, 4.8);
+  addLabel("Dóblala en la raya: se quiebra limpia", [30, 8, 4], 5.2, 7.2);
+  addLabel("O en la ingletadora; con mascarilla", [70, 30, 0], 7.4, 999);
+  cam([[0, [30, 40, 55], [15, 0, 0]], [6.8, [40, 30, 60], [30, 2, 0]], [11, [80, 45, 80], [55, 6, 0]]]);
+  subs([[0, "Corte recto: rayar y quebrar"], [7.4, "Para muchas tablas, la ingletadora"]]);
+} });
+
+/* 14. Esquinas y muescas */
+BUILD.push({ d: 11, f: function () {
+  env("patch");
+  var blk = add(boxM(60, 50, 40, MAT.wallCut)); blk.position.set(30, 25, -40);
+  var bw = add(boxM(80, 50, 10, MAT.wall)); bw.position.set(-40, 25, -65);
+  var pts = [[-80, -27.8], [-1, -27.8], [-1, -19], [41.9, -19], [41.9, -10], [-80, -10]];
+  var pc = add(mesh(slabG(pts, T_PL), MAT.plank));
+  var js = add(jigsaw());
+  on(function (t) { js.visible = t > 1 && t < 5; js.position.set(-1, T_PL, lerp(-27.8, -19, E(t, 1.2, 4.6))); pc.position.set(0, lerp(25, 0.05, E(t, 5.4, 7)), 0); });
+  addLabel("Marca dónde choca con la pared y réstale 10 mm", [0, 12, -18], 0.3, 3);
+  addLabel("La L con la caladora, por fuera de la raya", [-1, 10, -24], 1.2, 5);
+  addLabel("La junta también va en la esquina", [0, 6, -19], 7.2, 999, "warn");
+  cam([[0, [20, 85, 30], [5, 2, -20]], [11, [15, 80, 22], [5, 0, -20]]]);
+  subs([[0, "Esquinas: cortar la L a la medida"], [5.4, "Y probarla antes de trabarla"]]);
+} });
+
+/* 15. La última fila */
+BUILD.push({ d: 12, f: function () {
+  env("wall");
+  var rows = add(plank(240, 30, MAT.floor)); rows.position.set(0, 0.16, -30);
+  var last = add(plank(121.92, 9.8)), bar = add(new THREE.Group()); var b1 = boxM(30, 0.3, 4, MAT.steel); b1.position.set(15, 0.15, 0); bar.add(b1); var b2 = boxM(0.4, 2, 4, MAT.steel); b2.position.set(30, 1, 0); bar.add(b2);
+  var ml = add(mallet());
+  [-90, 0, 90].forEach(function (x, i) { dim([x, 1, -69.8], [x, 1, -45], String(i + 1), 0.6 + i * 0.4, 4.2, [x, 6, -57], 0.08); });
+  on(function (t) {
+    last.visible = t > 4.4; last.position.set(lerp(-160, -20, E(t, 4.4, 6.4)), 0.16, -55);
+    bar.visible = ml.visible = t > 7 && t < 11; bar.position.set(40, 0.2, -55); var ph = ((t - 7) * 3) % 1; ml.position.set(76 + Math.abs(Math.sin(ph * Math.PI)) * 5, 2.6, -55); ml.rotation.z = Math.PI / 2;
+  });
+  addLabel("La pared casi nunca está recta: mide en 3 o más puntos", [0, 20, -57], 0.6, 4.2);
+  addLabel("Corta a lo largo, menos la junta", [-60, 8, -50], 4.6, 7);
+  addLabel("Barra tiradora y martillo de hule para trabarla", [50, 10, -50], 7.2, 999);
+  cam([[0, [20, 70, 40], [0, 1, -50]], [12, [40, 50, 30], [10, 1, -55]]]);
+  subs([[0, "La última fila se mide en varios puntos"], [7.2, "Y se jala con la barra hasta el clic"]]);
+} });
+
+/* 16. La gradita */
+BUILD.push({ d: 13, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); var fl = newFloor(fm.m);
+  var glue = add(lineM([X_STEP + 2, STEP_H + 0.3, -50.6], [X_STEP + 2, STEP_H + 0.3, 278.1], MAT.glue, 0.7));
+  var n1 = add(mesh(noseG(240), MAT.km)), n2 = add(mesh(noseG(88.7), MAT.km));
+  on(function (t) {
+    fm.set(-300);
+    fl[0].visible = fl[1].visible = false;
+    glue.userData.show(E(t, 3.6, 5.2));
+    var k1 = E(t, 5.6, 7), k2 = E(t, 7.6, 9);
+    n1.position.set(X_STEP + 0.4, STEP_H + lerp(30, 0, k1), 278.1 - 120); n1.rotation.y = 0; n1.visible = t > 5.4;
+    n2.position.set(X_STEP + 0.4, STEP_H + lerp(30, 0, k2), -50.6 + 44.35); n2.visible = t > 7.4;
+  });
+  addLabel("Arriba primero: llega a 6 a 8 mm de la orilla", [640, STEP_H + 12, 120], 0.6, 3.6);
+  addLabel("Adhesivo de montaje en la orilla del escalón", [X_STEP, STEP_H + 10, 40], 3.6, 5.6);
+  addLabel("2 narices: 2.40 m y 0.89 m (la orilla mide unos 3.29 m)", [X_STEP, STEP_H + 16, 150], 5.8, 999);
+  addLabel("El alto del escalón no está medido (aquí, 18 cm)", [X_STEP - 20, 8, -20], 9.4, 999, "warn");
+  cam([[0, [760, 260, 420], [600, STEP_H, 110]], [3.4, [470, 90, 220], [560, STEP_H, 120]], [13, [430, 110, 330], [560, STEP_H, 110]]]);
+  subs([[0, "La gradita y los baños son un campo aparte"], [3.6, "La nariz va fija al escalón, no al piso"]]);
+} });
+
+/* 17. El portón y la puerta del baño */
+BUILD.push({ d: 12, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); var fl = newFloor(fm.m);
+  var g1 = add(mesh(slabG([[-351.7, 11.3], [-351.0, 11.3], [-351.0, -166.3], [-351.7, -166.3]], 0.5), MAT.bad)); g1.position.y = 0.2;
+  var r1 = add(mesh(reducerG(177.6), MAT.red)), r2 = add(mesh(reducerG(73.3), MAT.red));
+  on(function (t) {
+    fm.set(-300);
+    r1.visible = t > 3; r1.position.set(-352.5, lerp(20, 0, E(t, 3, 4.4)), -77.5);
+    r2.visible = t > 8; r2.rotation.y = Math.PI / 2 - Math.atan2(-6.4, 73); r2.position.set(731.7, STEP_H + lerp(20, 0, E(t, 8, 9.2)), -160.7);
+  });
+  addLabel("El piso termina a 6 a 8 mm de la línea del portón", [-330, 14, -77], 0.4, 3);
+  addLabel("Reductor de 1.78 m: baja a la cerámica del café", [-352, 16, -77], 3.2, 7);
+  addLabel("Cuando el café tenga piso: perfil T", [-400, 24, 60], 5, 7, "warn");
+  addLabel("Puerta del baño: reductor de 0.73 m", [731, STEP_H + 16, -150], 8.4, 999);
+  cam([[0, [-130, 200, 120], [-340, 0, -77]], [7.4, [-130, 200, 120], [-340, 0, -77]], [8.2, [620, 230, 80], [730, STEP_H, -150]], [12, [620, 230, 80], [730, STEP_H, -150]]]);
+  subs([[0, "En el portón el piso no llega a la cerámica"], [3.2, "Ahí va el reductor"], [8.2, "Igual en la puerta del baño"]]);
+} });
+
+/* 18. El reductor */
+BUILD.push({ d: 12, f: function () {
+  env("patch");
+  var nf = add(plank(100, 120, MAT.floor)); nf.position.set(51, 0.16, 0);
+  var rail = add(boxM(1.6, 0.6, 100, MAT.steel)); rail.position.set(-0.4, 0.3, 0);
+  var holes = []; [-40, 0, 40].forEach(function (z) { var h = add(cylM(0.3, 0.2, MAT.hole, 8)); h.position.set(-0.4, 0.05, z); holes.push(h); });
+  var sc = []; [-40, 0, 40].forEach(function (z) { var s = add(screw(2.5, 0.22)); s.position.set(-0.4, 0.62, z); sc.push(s); });
+  var dr = add(drill()), red = add(mesh(reducerG(100), MAT.km)), ml = add(mallet());
+  on(function (t) {
+    var hk = clamp01((t - 0.6) / 3); dr.visible = t > 0.4 && t < 3.8; var zz = [-40, 0, 40][Math.min(2, Math.floor(hk * 3))]; dr.position.set(-0.4, 0.3 + Math.abs(Math.sin(t * 8)) * 0.6, zz);
+    holes.forEach(function (h, i) { h.visible = t > 1 + i; });
+    rail.visible = t > 4; sc.forEach(function (s, i) { s.visible = t > 4.4 + i * 0.4; });
+    red.visible = t > 6.6; red.position.set(-0.4, lerp(14, 0, E(t, 6.6, 8)), 0);
+    ml.visible = t > 8.2 && t < 10.4; var ph = ((t - 8.2) * 3) % 1; ml.position.set(-0.4, 2 + Math.abs(Math.sin(ph * Math.PI)) * 6, -10); ml.rotation.x = Math.PI / 2;
+  });
+  addLabel("Hoyos en la cerámica con broca para concreto; taco y tornillo", [-0.4, 8, 0], 0.4, 4.2);
+  addLabel("El riel, atornillado a la cerámica: <b>nunca al piso</b>", [-0.4, 6, 20], 4.2, 6.6, "warn");
+  dim([0.6, 1, 50], [1.4, 1, 50], "6 a 8 mm", 4.6, 6.6, [6, 6, 50], 0.06);
+  addLabel("La tapa se presiona sobre el riel y tapa la orilla del piso", [-0.4, 6, -20], 7, 999);
+  cam([[0, [-30, 30, 60], [0, 1, 0]], [6.4, [-14, 10, 40], [1, 0, 30]], [12, [-30, 25, 55], [0, 1, 0]]]);
+  subs([[0, "El riel va a la cerámica, en la junta"], [7, "La tapa del reductor encima, con el martillo de hule"]]);
+} });
+
+/* 19. Los clips del zócalo */
+BUILD.push({ d: 12, f: function () {
+  env("wall");
+  var fl = add(plank(240, 60, MAT.floor)); fl.position.set(0, 0.16, -38.8);
+  var sps = []; [-90, -30, 30, 90].forEach(function (x) { var s = add(spacer()); s.position.set(x, 0, -69.5); sps.push(s); });
+  var clips = []; [-80, -20, 40, 100].forEach(function (x) { var c = add(boxM(3, 4, 1.4, MAT.dark)); c.position.set(x, 5.5, -69.3); clips.push(c); });
+  var dr = add(drill()); dr.rotation.x = -Math.PI / 2;
+  var zc = add(zocalo(238)); zc.position.set(0, 0, -70);
+  on(function (t) {
+    sps.forEach(function (s, i) { s.visible = t < 0.8 + i * 0.4; });
+    var k = clamp01((t - 2.2) / 3.6), i = Math.min(3, Math.floor(k * 4)); dr.visible = t > 2 && t < 6; dr.position.set([-80, -20, 40, 100][i], 5.5, -60 + Math.abs(Math.sin(t * 7)) * 0.8);
+    clips.forEach(function (c, j) { c.visible = t > 2.6 + j * 0.9; });
+    zc.visible = t > 7; zc.position.y = lerp(10, 0.32, E(t, 7, 8.6));
+  });
+  addLabel("Primero, fuera todos los separadores", [0, 8, -69], 0.2, 2.2);
+  addLabel("Clips atornillados al muro, con taco, a la misma altura", [0, 14, -69], 2.2, 7);
+  addLabel("Cada cuánto van: lo dice su bolsa (sin verificar)", [60, 18, -69], 4.2, 7, "warn");
+  addLabel("El zócalo se engancha en los clips; apenas toca el piso", [0, 16, -66], 7.4, 999);
+  addLabel("Al muro, nunca al piso", [-80, 6, -60], 9.4, 999, "warn");
+  cam([[0, [-40, 40, 40], [0, 4, -66]], [7, [40, 30, 45], [0, 5, -68]], [12, [30, 25, 40], [0, 4, -68]]]);
+  subs([[0, "Quita los separadores"], [2.4, "Atornilla los clips a la pared"], [7.2, "Engancha el zócalo"]]);
+} });
+
+/* 20. El zócalo, esquina por esquina */
+BUILD.push({ d: 16, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); newFloor(fm.m);
+  var runs = [], total = ZRUN.length;
+  ZRUN.forEach(function (r) { runs.push(add(zocRun(r))); });
+  var marks = [];
+  function mk(list, mat, cls, letter) { list.forEach(function (p, i) { var c = add(cylM(7, 100, mat, 16)); c.position.set(p[0], 50, p[1]); marks.push(c); addLabel(letter + (i + 1), [p[0], 112, p[1] + (letter === "T" ? -38 : 0)], 2 + (i * 0.25), 999, cls); }); }
+  mk(INT, MAT.int, "int", "I"); mk(EXT, MAT.ext, "ext", "E"); mk(TAP, MAT.tap, "tap", "T");
+  on(function (t) { fm.set(-300); runs.forEach(function (m, i) { var k = E(t, 4 + i * 0.6, 4.6 + i * 0.6); m.visible = k > 0.01; m.scale.x = Math.max(0.01, k); }); });
+  addLabel("Empieza en el tapón T2, junto al portón", [-351.7, 40, 11.3], 4, 7);
+  addLabel("Termina en T1, del otro lado del portón", [-351.7, 40, -166.3], 13.4, 999);
+  camUp(TOP);
+  cam([[0, [232, 1560, 0], [232, 0, 0]], [16, [232, 1560, 0], [232, 0, 0]]]);
+  subs([[0, "I: esquina hacia adentro · E: esquina que sale · T: tapón"], [4, "Tramo recto, ángulo, tramo recto: cortes rectos en la ingletadora"]]);
+} });
+
+/* 21. Silicón donde hay agua */
+BUILD.push({ d: 10, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); newFloor(fm.m);
+  ZRUN.forEach(function (r) { add(zocRun(r)); });
+  var rd = add(mesh(reducerG(73.3), MAT.km)); rd.rotation.y = Math.PI / 2 - Math.atan2(-6.4, 73); rd.position.set(731.7, STEP_H, -160.7);
+  var bead = add(lineM([663.7 + 3, STEP_H + 0.6, -150], [663.7 + 3, STEP_H + 0.6, -60], MAT.glue, 0.9));
+  var bead2 = add(lineM([700, STEP_H + 0.9, -158.5], [765, STEP_H + 0.9, -164.1], MAT.glue, 0.9));
+  on(function (t) { fm.set(-300); bead.userData.show(E(t, 1, 3.6)); bead2.userData.show(E(t, 3.8, 5.6)); });
+  addLabel("Un cordón de silicón 100% junto al lavamanos", [667, STEP_H + 14, -105], 1, 999, "glue");
+  addLabel("Y en el reductor de la puerta del baño", [732, STEP_H + 14, -162], 3.8, 999, "glue");
+  addLabel("La junta de 10 mm no se rellena con nada", [600, STEP_H + 30, 100], 6.4, 999, "warn");
+  cam([[0, [560, 220, 60], [690, STEP_H, -120]], [10, [540, 200, 40], [690, STEP_H, -120]]]);
+  subs([[0, "Silicón solo donde cae agua"], [6.4, "La junta se queda libre"]]);
+} });
+
+/* 22. Fieltros, muebles y limpieza */
+BUILD.push({ d: 10, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); newFloor(fm.m);
+  ZRUN.forEach(function (r) { add(zocRun(r)); });
+  var tb = [];
+  [[150, 130, 55], [330, 130, 50]].forEach(function (p) { var g = add(new THREE.Group()); var top = cylM(40, 3.2, MAT.table, 40); top.position.y = p[2] - 1.6; g.add(top);
+    [[25, 0], [-25, 0], [0, 25], [0, -25]].forEach(function (q) { var l = boxM(4.5, p[2] - 3.2, 4.5, MAT.table); l.position.set(q[0], (p[2] - 3.2) / 2 + 0.3, q[1]); g.add(l); var f = cylM(2.6, 0.3, MAT.felt, 12); f.position.set(q[0], 0.15, q[1]); g.add(f); });
+    g.userData.p = p; tb.push(g); });
+  on(function (t) { fm.set(-300); tb.forEach(function (g, i) { var k = E(t, 1 + i * 1.2, 2.2 + i * 1.2); g.position.set(g.userData.p[0], lerp(40, 0.4, k), g.userData.p[1]); g.visible = t > 0.8 + i * 1.2; }); });
+  addLabel("Fieltros en todas las patas, antes de meterlos", [150, 70, 130], 0.6, 5);
+  addLabel("Se levantan, no se arrastran", [330, 70, 130], 2.4, 999);
+  addLabel("Trapeador exprimido, pH neutro; sin cloro ni vapor", [200, 20, 0], 5.4, 999, "warn");
+  cam([[0, [120, 200, 420], [240, 20, 100]], [10, [160, 180, 400], [240, 20, 100]]]);
+  subs([[0, "Muebles con fieltros, levantados"], [5.4, "Y a trapear con poca agua"]]);
+} });
+
+/* Ver: el pasillo terminado */
+BUILD.push({ d: 10, f: function () {
+  env("room");
+  var fm = revealMat(MAT.floor); newFloor(fm.m);
+  ZRUN.forEach(function (r) { add(zocRun(r)); });
+  var r1 = add(mesh(reducerG(177.6), MAT.km)); r1.position.set(-352.5, 0, -77.5);
+  var r2 = add(mesh(reducerG(73.3), MAT.km)); r2.rotation.y = Math.PI / 2 - Math.atan2(-6.4, 73); r2.position.set(731.7, STEP_H, -160.7);
+  var n1 = add(mesh(noseG(240), MAT.km)); n1.position.set(X_STEP + 0.4, STEP_H, 278.1 - 120);
+  var n2 = add(mesh(noseG(88.7), MAT.km)); n2.position.set(X_STEP + 0.4, STEP_H, -50.6 + 44.35);
+  on(function (t) { fm.set(lerp(300, -300, E(t, 0.2, 4))); });
+  addLabel("46.3 m² de Rustic Walnut", [150, 20, 80], 3.6, 999);
+  addLabel("El café y la cocina, después", [-560, 20, 0], 4.6, 999);
+  cam([[0, [210, 1050, 760], [210, 0, 10]], [4.2, [210, 1050, 760], [210, 0, 10]], [10, [-200, 300, 520], [200, 0, 40]]]);
+  subs([[0, "Fila por fila, desde la ventana"], [4.6, "El pasillo terminado"]]);
+} });
+
+/* ================= Reproductor ================= */
+var N = TXT.length, HOLD = 0.8;
+var cur = 0, t = 0, playing = false, dirty = true, lastNow = 0, scrubbing = false, lastSub = null;
+var stepsEl = document.getElementById("steps"), card = document.getElementById("card"), bPlay = document.getElementById("bPlay");
+var scrub = document.getElementById("scrub"), clock = document.getElementById("clock"), ovStep = document.getElementById("ovStep"), subEl = document.getElementById("sub");
+var KEY = "cotoni-piso-guia-v1";
+if (BUILD.length !== N && window.console) console.error("Pasos con animación: " + BUILD.length + "; pasos con texto: " + N);
+
+function label(i) { return i < N - 1 ? String(i + 1) : "Ver"; }
+function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+function buildNav() {
+  var groups = [], html = "";
+  TXT.forEach(function (x, i) { var g = groups[groups.length - 1]; if (g && g[0] === x.c) g[2] = i; else groups.push([x.c, i, i]); });
+  groups.forEach(function (g) {
+    html += '<div class="row"><span class="ch">' + CHAPS[g[0]] + "</span>";
+    for (var i = g[1]; i <= g[2]; i++) html += '<button type="button" data-i="' + i + '"' + (i === N - 1 ? ' class="m2"' : "") + ' title="' + TXT[i].t.replace(/"/g, "&quot;") + '" aria-label="' + (i < N - 1 ? "Paso " + (i + 1) + ": " : "") + TXT[i].t.replace(/"/g, "&quot;") + '">' + label(i) + "</button>";
+    html += "</div>";
+  });
+  stepsEl.innerHTML = html;
+  stepsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) go(+b.getAttribute("data-i")); });
+}
+function updateNav() {
+  Array.prototype.forEach.call(stepsEl.querySelectorAll("button[data-i]"), function (b) { if (+b.getAttribute("data-i") === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  document.getElementById("bPrev").disabled = cur === 0; document.getElementById("bNext").disabled = cur === N - 1;
+  ovStep.textContent = cur < N - 1 ? "Paso " + (cur + 1) + " de " + (N - 1) + " · " + TXT[cur].t : TXT[cur].t;
+}
+function renderCard() {
+  var x = TXT[cur], h = '<div class="chap">' + CHAPS[x.c] + (cur < N - 1 ? " · paso " + (cur + 1) + " de " + (N - 1) : "") + "</div>";
+  h += "<h2>" + (cur < N - 1 ? (cur + 1) + ". " : "") + x.t + "</h2>";
+  h += '<p class="vid">' + x.vid + "</p>";
+  if (x.rows.length) h += '<dl class="kv">' + x.rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>";
+  if (x.how.length) h += '<ol class="how">' + x.how.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";
+  if (x.ojo) h += '<p class="ojo"><b>Ojo:</b> ' + x.ojo + "</p>";
+  card.innerHTML = h;
+}
+function teardown() {
+  if (!renderer) return;
+  stepGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+  while (stepGroup.children.length) stepGroup.remove(stepGroup.children[0]);
+  stepDisp.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+  stepDisp = []; stepUpd = []; stepCam = null; stepSubs = []; stepUp = [0, 1, 0];
+  stepLabels.forEach(function (L) { if (L.el.parentNode) L.el.parentNode.removeChild(L.el); }); stepLabels = [];
+}
+function setStep(i, tt) {
+  cur = Math.max(0, Math.min(N - 1, i));
+  if (renderer) {
+    teardown(); BUILD[cur].f();
+    bench.visible = stepEnv === "bench"; room.visible = stepEnv === "room"; patch.visible = stepEnv === "patch" || stepEnv === "wall"; pwall.visible = stepEnv === "wall";
+    grid.visible = stepEnv === "bench"; grid.position.y = -80;
+    man = null; startBlend();
+  }
+  t = tt === "end" ? BUILD[cur].d : (tt || 0);
+  lastSub = null; renderCard(); updateNav(); dirty = true;
+  try { window.localStorage.setItem(KEY, JSON.stringify({ i: cur })); } catch (e) { /* sin almacenamiento */ }
+}
+function go(i) { setStep(i, playing ? 0 : "end"); }
+function setPlaying(p) {
+  playing = p;
+  if (p) { if (t >= BUILD[cur].d) t = 0; if (man) { man = null; startBlend(); } }
+  bPlay.textContent = p ? "Pausa" : "Reproducir"; bPlay.setAttribute("aria-pressed", p ? "true" : "false"); dirty = true;
+}
+document.getElementById("bPrev").addEventListener("click", function () { go(cur - 1); });
+document.getElementById("bNext").addEventListener("click", function () { go(cur + 1); });
+bPlay.addEventListener("click", function () { setPlaying(!playing); });
+scrub.addEventListener("input", function () { if (playing) setPlaying(false); scrubbing = true; t = (+scrub.value / 1000) * BUILD[cur].d; if (man) { man = null; startBlend(); } dirty = true; });
+scrub.addEventListener("change", function () { scrubbing = false; });
+function updateUI() {
+  var d = BUILD[cur].d, tc = Math.min(t, d);
+  if (!scrubbing) scrub.value = String(Math.round(tc / d * 1000));
+  clock.textContent = fmt(tc) + " / " + fmt(d);
+  var s = ""; for (var i = 0; i < stepSubs.length; i++) if (tc >= stepSubs[i][0]) s = stepSubs[i][1];
+  if (!renderer) s = "";
+  if (s !== lastSub) { subEl.textContent = s; lastSub = s; }
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  var dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0; lastNow = now;
+  if (playing) { t += dt; dirty = true; if (t >= BUILD[cur].d + HOLD) { if (cur < N - 1) setStep(cur + 1, 0); else { t = BUILD[cur].d; setPlaying(false); } } }
+  if (!dirty && !blend) return;
+  dirty = false;
+  var tc = Math.min(t, BUILD[cur].d);
+  if (renderer) { for (var i = 0; i < stepUpd.length; i++) stepUpd[i](tc); applyCam(tc, now); renderer.render(scene, camera); placeLabels(tc); }
+  updateUI();
+}
+function initMan() {
+  if (!curPos) return;
+  var o = [curPos[0] - curTgt[0], curPos[1] - curTgt[1], curPos[2] - curTgt[2]], r = Math.sqrt(o[0] * o[0] + o[1] * o[1] + o[2] * o[2]) || 100;
+  man = { r: r, phi: Math.acos(Math.max(-1, Math.min(1, o[1] / r))), th: Math.atan2(o[0], o[2]), t: curTgt.slice() }; blend = null;
+}
+function bindOrbit(el) {
+  var ptrs = {}, pd = 0;
+  function dist() { var k = Object.keys(ptrs); if (k.length < 2) return 0; var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  el.addEventListener("pointerdown", function (e) { try { el.setPointerCapture(e.pointerId); } catch (x) { /* nada */ } ptrs[e.pointerId] = [e.clientX, e.clientY]; if (playing) setPlaying(false); if (!man) initMan(); pd = dist(); });
+  el.addEventListener("pointermove", function (e) {
+    var p = ptrs[e.pointerId]; if (!p || !man) return; var n = Object.keys(ptrs).length;
+    if (n === 1) { man.th -= (e.clientX - p[0]) * 0.008; man.phi = Math.max(0.08, Math.min(3.06, man.phi - (e.clientY - p[1]) * 0.008)); }
+    ptrs[e.pointerId] = [e.clientX, e.clientY];
+    if (n >= 2) { var d = dist(); if (pd > 0 && d > 0) man.r = Math.max(12, Math.min(3000, man.r * pd / d)); pd = d; }
+    dirty = true;
+  });
+  function up(e) { delete ptrs[e.pointerId]; pd = dist(); }
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", function (e) { e.preventDefault(); if (playing) setPlaying(false); if (!man) initMan(); if (man) { man.r = Math.max(12, Math.min(3000, man.r * Math.exp(e.deltaY * 0.001))); dirty = true; } }, { passive: false });
+}
+function resize() {
+  if (!renderer) return;
+  var w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+  stepLabels.forEach(function (L) { L.w = 0; }); dirty = true;
+}
+
+/* Arranque */
+buildNav();
+if (hasGL) { try { initGL(); } catch (err) { renderer = null; if (window.console) console.error(err); } }
+if (!renderer) { document.getElementById("fallback").hidden = false; document.getElementById("bPlay").disabled = true; scrub.disabled = true; }
+else {
+  bindOrbit(renderer.domElement);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(viewer); else window.addEventListener("resize", resize);
+  resize();
+  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", retheme); }
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+var start = 0, startT = 0, fromHash = false, m = /^#p(\d+)(?:t([\d.]+))?$/.exec(location.hash || "");
+if (m) { start = Math.max(0, Math.min(N - 1, parseInt(m[1], 10) - 1)); startT = m[2] ? parseFloat(m[2]) : "end"; fromHash = true; }
+else if (/^#ver$/i.test(location.hash || "")) { start = N - 1; startT = "end"; fromHash = true; }
+else { try { var sv = JSON.parse(window.localStorage.getItem(KEY) || "null"); if (sv && typeof sv.i === "number" && sv.i > 0 && sv.i < N) { start = sv.i; startT = "end"; } } catch (e) { /* sin almacenamiento */ } }
+setStep(start, startT);
+blend = null;
+if (renderer && !reduce && !fromHash && start === 0) setPlaying(true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
