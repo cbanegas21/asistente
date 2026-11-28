@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Piso del pasillo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root {
+  --bg: #f3f0e8; --surface: #fffdf7; --surface-2: #e9e3d6; --ink: #15130e; --muted: #4c473d; --line: #cbc2ae;
+  --accent: #0a5a86; --accent-ink: #ffffff; --warn: #a3241a; --warn-bg: #fbe8e3; --ok: #1b6a3a;
+  --scene: #e4ded0; --hi: #d96200;
+  --pin-bg: rgba(255, 253, 247, 0.94); --sub-bg: rgba(21, 19, 14, 0.80); --sub-ink: #fffdf7;
+  --c-zoc: #b5562a; --c-int: #1f6fb2; --c-ext: #7b3fa0; --c-tap: #2f7d32; --c-red: #c0261b; --c-gra: #d96200; --c-pared: #3a352c;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12110d; --surface: #1b1a15; --surface-2: #27241d; --ink: #f2ede2; --muted: #bdb4a2; --line: #3d382e;
+    --accent: #6cc2f2; --accent-ink: #08151e; --warn: #ff8b7b; --warn-bg: #3a1914; --ok: #72d79b;
+    --scene: #1d1b16; --hi: #ff9d45; --pin-bg: rgba(27, 26, 21, 0.94); --sub-bg: rgba(0, 0, 0, 0.74); --sub-ink: #f2ede2;
+    --c-pared: #cfc6b4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12110d; --surface: #1b1a15; --surface-2: #27241d; --ink: #f2ede2; --muted: #bdb4a2; --line: #3d382e;
+  --accent: #6cc2f2; --accent-ink: #08151e; --warn: #ff8b7b; --warn-bg: #3a1914; --ok: #72d79b;
+  --scene: #1d1b16; --hi: #ff9d45; --pin-bg: rgba(27, 26, 21, 0.94); --sub-bg: rgba(0, 0, 0, 0.74); --sub-ink: #f2ede2;
+  --c-pared: #cfc6b4;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); overflow-x: hidden; }
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--hi); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.06; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 2px 0 6px; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.2rem; margin-top: 10px; }
+p { margin: 8px 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.card h2 { margin: 2px 0 8px; }
+.ojo { border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 0 8px 8px 0; padding: 8px 10px; margin: 10px 0; }
+.ojo b { color: var(--warn); }
+.note { font-size: 0.9rem; color: var(--muted); }
+.big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.big div { background: var(--surface-2); border-radius: 8px; padding: 8px; text-align: center; }
+.big b { display: block; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+.big span { font-size: 0.8rem; color: var(--muted); }
+.player { display: grid; gap: 8px; }
+@media (max-width: 640px) {
+  .player { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+  .player .bar, .player .stepnote { padding-left: 16px; padding-right: 16px; }
+  .viewer { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+  .stepnote { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+}
+.viewer { position: relative; height: 60vh; height: 60svh; min-height: 320px; max-height: 680px; background: var(--scene); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pin { position: absolute; left: 0; top: 0; max-width: 60%; font-family: var(--font-display); font-weight: 600; font-size: 0.92rem; line-height: 1.15;
+  color: var(--ink); background: var(--pin-bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 5px; padding: 2px 7px; }
+.ovtop { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+.ovtop span { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; background: var(--pin-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; }
+.sub { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; pointer-events: none; }
+.sub span { display: inline-block; background: var(--sub-bg); color: var(--sub-ink); font-size: 0.95rem; line-height: 1.3; border-radius: 6px; padding: 4px 10px; }
+.sub span:empty { display: none; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+[hidden] { display: none !important; }
+.bar { display: flex; flex-wrap: wrap; gap: 5px; }
+.bar button { font: inherit; font-family: var(--font-display); font-weight: 700; font-size: 0.98rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bar .lbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); width: 100%; margin-top: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.stepnote { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stepnote h3 { margin: 0 0 4px; }
+.stepnote ul { margin: 6px 0 0; padding-left: 1.2em; }
+.stepnote li { margin: 4px 0; }
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 7px 7px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-size: 1rem; color: var(--muted); }
+td.q, td.m { font-family: var(--font-mono); white-space: nowrap; }
+td.m { text-align: right; }
+tr.tot td { font-weight: 700; background: var(--surface-2); }
+code { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+svg.plano { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; }
+svg text { font-family: var(--font-mono); fill: var(--ink); }
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.legend li { display: flex; gap: 7px; align-items: flex-start; }
+.legend .sw { flex: none; width: 22px; height: 14px; border-radius: 3px; margin-top: 4px; }
+.piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pieza { background: var(--surface-2); border-radius: 8px; padding: 8px; }
+.pieza svg { width: 100%; height: auto; display: block; }
+.pieza h3 { margin: 4px 0 2px; font-size: 1.05rem; }
+.pieza p { margin: 2px 0; font-size: 0.85rem; color: var(--muted); }
+ul.l li { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Piso de Cotoni · solo el pasillo · 28 nov, 3:30 pm</div>
+  <h1>Piso del pasillo</h1>
+  <p>Ahora va el piso KW Rustic Walnut solo en el pasillo: del portón (la abertura de <b class="num">1.78 m</b> que lo separa de la barra y la cocina) hasta la gradita, los baños y el lavamanos. El café y la cocina van después, con otro piso.</p>
+  <div class="big">
+    <div><b class="num">46.3 m²</b><span>de piso (50.1 con 8% de cortes)</span></div>
+    <div><b class="num">17 cajas</b><span>238 piezas · 18 si el baño lleva piso</span></div>
+    <div><b class="num">L30,718</b><span>con accesorios (antes L39,832)</span></div>
+  </div>
+  <p class="note">Las medidas salen del escaneo del local del 17 de agosto, no de cinta. Arriba del plano está la calle y abajo el fondo con el baño: entrando desde la calle, la ventana grande te queda a la derecha y el baño, al fondo a la izquierda.</p>
+</header>
+
+<section class="card">
+  <h2>El plano, visto desde arriba</h2>
+  <svg class="plano" id="plano" viewBox="-300 -830 600 1630" role="img" aria-label="Plano de Cotoni visto desde arriba con el piso del pasillo y dónde va cada accesorio"></svg>
+  <ul class="legend" id="legend"></ul>
+</section>
+
+<section class="player" aria-label="El piso en 3D">
+  <div class="viewer" id="viewer">
+    <div class="labels" id="labels"></div>
+    <div class="ovtop"><span id="ovMode">Todo</span><span>Arrastra para girar · pellizca para acercar</span></div>
+    <div class="sub"><span id="subtitle"></span></div>
+    <div class="fallback" id="fallback" hidden>Tu teléfono no pudo abrir el 3D. Arriba está el plano y abajo la lista.</div>
+  </div>
+  <div class="bar" id="modes"><span class="lbl">Qué ver</span></div>
+  <div class="bar" id="views"><span class="lbl">Desde dónde</span></div>
+  <div class="stepnote" id="note"></div>
+</section>
+
+<section class="card">
+  <h2>Qué es cada pieza</h2>
+  <p class="note">Dibujos de idea, de lado y sin escala, para que sepas qué es cada cosa. La forma exacta se ve en la tienda.</p>
+  <div class="piezas" id="piezas"></div>
+</section>
+
+<section class="card">
+  <h2>Lo que se compra ahora</h2>
+  <p class="note">Precios con ISV que dio el asistente de Constru Depot el 27 nov.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Qué</th><th>Cuántos</th><th>Dónde va</th><th>Precio</th><th>Total</th></tr></thead>
+    <tbody>
+      <tr><td>Piso KW Rustic Walnut, 7" x 48"<br><code>KW-RUSTIC-WALNUT</code></td><td class="q">17 cajas<br>238 piezas</td><td>Pasillo, tramo largo, gradita y lavamanos: 46.35 m², 50.05 con 8% de cortes. 17 cajas son 52.2 m².</td><td class="m">L111.67<br>la pieza</td><td class="m">L26,577.46</td></tr>
+      <tr><td>Zócalo de canaleta, 2.74 m<br><code>AC-800-RUSTIC-WAL</code></td><td class="q">14</td><td>Todas las paredes del pasillo menos el portón y la puerta del baño: 33.35 m, 36.7 con 10% de cortes</td><td class="m">L188.92</td><td class="m">L2,644.88</td></tr>
+      <tr><td>Ángulo interno<br><code>AC-800-AI-RUSTIC-WAL</code></td><td class="q">10</td><td>Las 9 esquinas de adentro, más 1 de reserva</td><td class="m">L33.19</td><td class="m">L331.90</td></tr>
+      <tr><td>Ángulo externo<br><code>AC-800-AE-RUSTIC-WAL</code></td><td class="q">6</td><td>Las 5 esquinas que salen, más 1 de reserva</td><td class="m">L33.19</td><td class="m">L199.14</td></tr>
+      <tr><td>Tapón derecho<br><code>AC-800-TD-RUSTIC-WAL</code></td><td class="q">2</td><td>Donde el zócalo termina: un lado del portón y un lado de la puerta del baño</td><td class="m">L30.64</td><td class="m">L61.28</td></tr>
+      <tr><td>Tapón izquierdo<br><code>AC-800-TI-RUSTIC-WAL</code></td><td class="q">2</td><td>El otro lado del portón y el otro lado de la puerta del baño</td><td class="m">L30.64</td><td class="m">L61.28</td></tr>
+      <tr><td>Perfil reductor Nogal Moderno, 2.40 m<br><code>KM-PERFILRED-NOGAL-M</code></td><td class="q">2</td><td>Uno en el portón (1.78 m), donde el piso nuevo termina contra la cerámica del café. Otro en la puerta del baño (0.73 m), si el piso no entra al baño</td><td class="m">L191.48</td><td class="m">L382.96</td></tr>
+      <tr><td>Perfil de grada Nogal Moderno, 2.40 m<br><code>KM-PERFILGRADA-NOGAL</code></td><td class="q">2</td><td>La orilla de la gradita. En el escaneo mide unos 3.29 m: con piezas de 2.40 m hacen falta 2. Si ya pediste 1, pide la otra en la tienda</td><td class="m">L229.77</td><td class="m">L459.54</td></tr>
+      <tr class="tot"><td colspan="4">Accesorios</td><td class="m">L4,140.98</td></tr>
+      <tr class="tot"><td colspan="4">Total ahora (sin el flete)</td><td class="m">L30,718.44</td></tr>
+      <tr><td colspan="4">El pedido completo de antes (22 cajas y todo)</td><td class="m">L39,832.03</td></tr>
+      <tr><td colspan="4">Lo que te ahorras ahora</td><td class="m">L9,113.59</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Con el precio de la caja de su página (L1,563.31) las 17 cajas salen en L26,576.27, L1.19 menos. Si el piso entra al baño (1.3 m² más), son 18 cajas, L1,563 más, y el reductor de la puerta del baño ya no hace falta.</p>
+  <h3>Después, con el piso del café</h3>
+  <p>En el portón se quita el reductor y va el adaptador T (<code>KM-ADAPT-NOGAL-MODER</code>, L172.33), que une 2 pisos a la misma altura. El café lleva su propio zócalo, sus tapones del lado del café y los perfiles de la cocina y de la puerta de vidrio.</p>
+</section>
+
+<section class="card">
+  <h2>Cómo va el piso</h2>
+  <ul class="l">
+    <li><b>Las tablas van a lo largo, hacia el fondo</b> (lo decidiste el 10 nov): en el plano son las rayitas.</li>
+    <li><b>8% de cortes:</b> en cada orilla y en cada esquina se corta una tabla; lo que sobra de una fila empieza la siguiente.</li>
+    <li><b>Todas las cajas del mismo lote:</b> si salen 2 lotes, el segundo va del otro lado de un perfil (arriba de la gradita), nunca en medio del pasillo.</li>
+    <li><b>La gradita:</b> el piso sube el escalón y en la orilla va el perfil de grada, que tapa el canto y no deja que se pele.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Lo que no está medido</h2>
+  <ul class="l">
+    <li>El ancho y el alto de la gradita. El escaneo no marca el escalón: la orilla de 3.29 m sale de la línea donde el modelo 3D pone la gradita (13.23 m desde la pared de la calle). Mídela con la cinta: si da 2.40 m o menos, basta 1 perfil de grada.</li>
+    <li>Las esquinas y los largos salen del escaneo, con errores de unos centímetros. Las 9 esquinas de adentro y las 5 que salen las conté en el escaneo; si en la pared hay un quiebre más, hace falta otro ángulo (hay 1 de reserva de cada uno).</li>
+    <li>Si el baño lleva piso o se queda con su cerámica.</li>
+    <li>Que el portón gris esté en esa abertura de 1.78 m: el escaneo no trae el portón, solo la abertura.</li>
+    <li>El cuartito junto al portón se queda con su porcelanato (como en el modelo 3D). Si lleva piso nuevo, son 1.9 m² más.</li>
+  </ul>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+"use strict";
+// ---------- Datos: escaneo del 17 ago (floorplan_COMPLETO_17ago.json), en cm. x: de la calle (-775) al fondo (+775). z: ventana grande (+) al baño (-). ----------
+var WALLS = [ // [x1, z1, x2, z2], escaneo del 17 ago en cm, sin el portón ni las puertas
+  [547.7, -123.4, 547.7, -50.6], [147.7, -123.4, 547.8, -123.4], [663.7, -155.1, 663.7, -50.5], [-775.4, -248.8, -351.6, -248.8], [-775.2, 278.5, -344.8, 278.5], [-104.6, -278.7, -104.6, -110.3], [775.4, -272.7, 775.4, -164.1], [-253.0, -278.7, -253.0, -240.9], [147.6, -123.4, -104.6, -123.4], [700.3, -155.1, 661.7, -180.3], [-351.7, -240.8, -351.7, -166.3], [-351.7, 11.3, -351.7, 163.2], [-183.7, 163.2, -183.7, 278.1], [775.4, -164.1, 775.4, 278.1], [-183.8, 278.1, 775.4, 278.1], [-351.8, -240.9, -253.1, -240.9], [661.6, -272.7, 661.6, -180.3], [-775.2, -256.7, -775.2, -233.9], [-775.2, -11.7, -775.2, 278.7], [547.8, -50.6, 663.6, -50.6], [661.6, -272.7, 775.4, -272.7], [663.7, -154.7, 695.2, -157.5], [768.2, -163.9, 775.3, -164.5], [-253.0, -278.7, -104.6, -278.7], [-344.6, 278.3, -183.8, 278.3], [-351.6, 163.1, -183.8, 163.1], [663.7, -155.1, 700.3, -155.1], [-348.2, 163.1, -348.2, 278.5]
+];
+var ZA = [[-351.7, 163.1], [-183.8, 163.1], [-183.8, 278.1], [-104.6, 278.1], [-104.6, -278.7], [-253.0, -278.7], [-253.0, -240.9], [-351.7, -240.9]];
+var ZB = [[-104.6, 278.1], [547.8, 278.1], [547.8, -123.4], [-104.6, -123.4]];
+var ZC = [[547.8, 278.1], [775.4, 278.1], [775.4, -164.5], [663.7, -154.7], [663.7, -50.6], [547.8, -50.6]];
+var ZD = [[-775.2, -248.8], [-351.7, -248.8], [-351.7, 278.5], [-775.2, 278.5]];
+var ZCUART = [[-351.7, 163.1], [-183.8, 163.1], [-183.8, 278.3], [-348.2, 278.3]];
+var ZBANO = [[661.6, -272.7], [775.4, -272.7], [775.4, -164.5], [663.7, -154.7], [661.6, -180.3]];
+var ZOC = [ // paredes del pasillo con zócalo, sin el portón ni la puerta del baño
+  [-351.7, 163.1, -183.8, 163.1], [-183.8, 163.1, -183.8, 278.1], [-183.8, 278.1, 775.4, 278.1], [775.4, 278.1, 775.4, -164.5],
+  [775.4, -164.5, 768.2, -163.9], [695.2, -157.5, 663.7, -154.7], [663.7, -154.7, 663.7, -50.6], [663.7, -50.6, 547.8, -50.6],
+  [547.8, -50.6, 547.8, -123.4], [547.8, -123.4, -104.6, -123.4], [-104.6, -123.4, -104.6, -278.7], [-104.6, -278.7, -253.0, -278.7],
+  [-253.0, -278.7, -253.0, -240.9], [-253.0, -240.9, -351.7, -240.9], [-351.7, -240.9, -351.7, -166.3], [-351.7, 11.3, -351.7, 163.1]
+];
+var INT = [[-351.7, 163.1], [-183.8, 278.1], [775.4, 278.1], [775.4, -164.5], [663.7, -154.7], [547.8, -123.4], [-104.6, -278.7], [-253.0, -278.7], [-351.7, -240.9]];
+var EXT = [[-183.8, 163.1], [663.7, -50.6], [547.8, -50.6], [-104.6, -123.4], [-253.0, -240.9]];
+var TAP = [[-351.7, -166.3], [-351.7, 11.3], [695.2, -157.5], [768.2, -163.9]];
+var RED = [[-351.7, -166.3, -351.7, 11.3], [695.2, -157.5, 768.2, -163.9]];
+var GRA = [547.8, -50.6, 547.8, 278.1];
+var STEP_H = 18; // alto de la gradita en el dibujo: sin medir
+
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+var COL = { zoc: css("--c-zoc"), int: css("--c-int"), ext: css("--c-ext"), tap: css("--c-tap"), red: css("--c-red"), gra: css("--c-gra"), pared: css("--c-pared") };
+
+// ---------- Plano SVG (de arriba; la calle arriba). svgX = -z, svgY = x ----------
+function svgEl(tag, a, parent) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+function SX(z) { return -z; } function SY(x) { return x; }
+function poly(pts) { return pts.map(function (p) { return SX(p[1]) + "," + SY(p[0]); }).join(" "); }
+function txt(p, x, y, s, size, anchor, extra) { var t = svgEl("text", { x: x, y: y, "font-size": size || 18, "text-anchor": anchor || "middle" }, p); if (extra) for (var k in extra) t.setAttribute(k, extra[k]); t.textContent = s; return t; }
+function drawPlano() {
+  var sv = document.getElementById("plano");
+  var defs = svgEl("defs", {}, sv);
+  var pat = svgEl("pattern", { id: "rayas", width: 18, height: 18, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  svgEl("rect", { width: 18, height: 18, fill: "#cfc8b8" }, pat); svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 18, stroke: "#b3ab99", "stroke-width": 7 }, pat);
+  var tab = svgEl("pattern", { id: "tablas", width: 17.8, height: 121.9, patternUnits: "userSpaceOnUse" }, defs);
+  svgEl("rect", { width: 17.8, height: 121.9, fill: "#9a6a45" }, tab);
+  svgEl("line", { x1: 17.4, y1: 0, x2: 17.4, y2: 121.9, stroke: "#6e4529", "stroke-width": 0.9 }, tab);
+  svgEl("line", { x1: 0, y1: 121.5, x2: 17.8, y2: 121.5, stroke: "#6e4529", "stroke-width": 0.9 }, tab);
+  [ZD, ZCUART, ZBANO].forEach(function (z) { svgEl("polygon", { points: poly(z), fill: "url(#rayas)" }, sv); });
+  [ZA, ZB, ZC].forEach(function (z) { svgEl("polygon", { points: poly(z), fill: "url(#tablas)", opacity: 0.85 }, sv); });
+  svgEl("line", { x1: SX(278.1), y1: SY(-104.6), x2: SX(-123.4), y2: SY(-104.6), stroke: "#fffdf7", "stroke-width": 2, "stroke-dasharray": "8 6" }, sv);
+  WALLS.forEach(function (w) { svgEl("line", { x1: SX(w[1]), y1: SY(w[0]), x2: SX(w[3]), y2: SY(w[2]), stroke: COL.pared, "stroke-width": 9, "stroke-linecap": "round" }, sv); });
+  ZOC.forEach(function (w) { svgEl("line", { x1: SX(w[1]), y1: SY(w[0]), x2: SX(w[3]), y2: SY(w[2]), stroke: COL.zoc, "stroke-width": 5, "stroke-linecap": "butt" }, sv); });
+  RED.forEach(function (r) { svgEl("line", { x1: SX(r[1]), y1: SY(r[0]), x2: SX(r[3]), y2: SY(r[2]), stroke: COL.red, "stroke-width": 11 }, sv); });
+  svgEl("line", { x1: SX(GRA[1]), y1: SY(GRA[0]), x2: SX(GRA[3]), y2: SY(GRA[2]), stroke: COL.gra, "stroke-width": 11 }, sv);
+  // rótulos de zonas
+  var bg = { fill: "#fffdf7", "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 };
+  txt(sv, SX(10), SY(-590), "CAFÉ Y COCINA", 26, "middle", { "font-weight": 700 }); txt(sv, SX(10), SY(-560), "después, otro piso", 19);
+  txt(sv, SX(220), SY(-275), "cuartito", 17); txt(sv, SX(-215), SY(718), "baño", 18);
+  txt(sv, SX(-40), SY(-215), "A · 11.45 m²", 20, "middle", { "font-weight": 700, style: "fill:#15130e" , "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 });
+  txt(sv, SX(80), SY(220), "B · 26.19 m²", 22, "middle", { "font-weight": 700, style: "fill:#15130e", "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 });
+  txt(sv, SX(110), SY(660), "C · 8.70 m²", 20, "middle", { "font-weight": 700, style: "fill:#15130e", "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 });
+  txt(sv, SX(-60), SY(-380), "portón 1.78 m", 17, "middle", { style: "fill:" + COL.red, "font-weight": 700 });
+  txt(sv, SX(115), SY(530), "gradita ≈ 3.29 m", 17, "middle", { style: "fill:" + COL.gra, "font-weight": 700, "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 });
+  txt(sv, SX(-100), SY(722), "lavamanos", 14);
+  txt(sv, SX(285), SY(250), "ventana grande", 15, "end", { transform: "rotate(-90 " + SX(285) + " " + SY(250) + ")" });
+  txt(sv, SX(0), SY(-800), "↑ la calle", 18);
+  // flechas: dirección de las tablas
+  [[0, 0], [0, 420]].forEach(function (a) { var y0 = SY(a[1] - 60), y1 = SY(a[1] + 60), x = SX(-60);
+    svgEl("line", { x1: x, y1: y0, x2: x, y2: y1, stroke: "#fffdf7", "stroke-width": 4 }, sv);
+    svgEl("polygon", { points: (x - 10) + "," + (y1 - 14) + " " + (x + 10) + "," + (y1 - 14) + " " + x + "," + (y1 + 4), fill: "#fffdf7" }, sv); });
+  // marcadores numerados
+  function mk(list, color, letter) { list.forEach(function (p, i) { var g = svgEl("g", {}, sv);
+    svgEl("circle", { cx: SX(p[1]), cy: SY(p[0]), r: 14, fill: color, stroke: "#fffdf7", "stroke-width": 2.5 }, g);
+    txt(g, SX(p[1]), SY(p[0]) + 5.5, letter + (i + 1), 14, "middle", { style: "fill:#ffffff", "font-weight": 700 }); }); }
+  mk(INT, COL.int, "I"); mk(EXT, COL.ext, "E"); mk(TAP.map(function (p, i) { return i === 2 ? [p[0] + 6, p[1] - 0.5] : i === 3 ? [p[0] - 24, p[1] + 2] : p; }), COL.tap, "T");
+  var lg = document.getElementById("legend");
+  [["Piso nuevo (A, B y C)", "#9a6a45"], ["Después o se queda", "#cfc8b8"], ["Zócalo (14 piezas)", COL.zoc], ["I: ángulo interno (9)", COL.int], ["E: ángulo externo (5)", COL.ext],
+   ["T: tapón (4)", COL.tap], ["Reductor (2)", COL.red], ["Perfil de grada (2)", COL.gra], ["Pared", COL.pared]].forEach(function (l) {
+    var li = document.createElement("li"); var s = document.createElement("span"); s.className = "sw"; s.style.background = l[1]; li.appendChild(s);
+    var t = document.createElement("span"); t.textContent = l[0]; li.appendChild(t); lg.appendChild(li); });
+}
+
+// ---------- Dibujos de cada pieza (de lado) ----------
+var PIEZAS = [
+  { t: "Zócalo de canaleta", d: "Va pegado a la pared, encima del piso. Tapa la junta que el piso deja junto a la pared. Se engancha en un clip atornillado a la pared.", draw: function (s) {
+      svgEl("rect", { x: 112, y: 6, width: 10, height: 104, fill: COL.pared }, s); txt(s, 117, 120, "pared", 10);
+      svgEl("rect", { x: 10, y: 92, width: 96, height: 8, fill: "#9a6a45" }, s); txt(s, 50, 116, "piso", 10);
+      svgEl("rect", { x: 104, y: 46, width: 6, height: 20, fill: "#777" }, s); txt(s, 70, 40, "clip", 10);
+      svgEl("path", { d: "M100 30 L108 30 L108 100 L94 100 L94 92 L100 92 Z", fill: COL.zoc }, s); txt(s, 62, 22, "zócalo", 11, "middle", { style: "fill:" + COL.zoc, "font-weight": 700 }); } },
+  { t: "Ángulo interno y externo", d: "Tapan la unión del zócalo en las esquinas: el interno donde la pared hace rincón; el externo donde la esquina sale hacia el cuarto.", draw: function (s) {
+      svgEl("path", { d: "M10 10 L10 110 M10 10 L60 10", stroke: COL.pared, "stroke-width": 6, fill: "none" }, s);
+      svgEl("rect", { x: 13, y: 13, width: 18, height: 18, fill: COL.int }, s); txt(s, 36, 30, "interno", 10, "start");
+      svgEl("path", { d: "M80 116 L80 72 L130 72", stroke: COL.pared, "stroke-width": 6, fill: "none" }, s);
+      svgEl("rect", { x: 62, y: 54, width: 18, height: 18, fill: COL.ext }, s); txt(s, 90, 96, "externo", 10, "start"); } },
+  { t: "Tapón derecho e izquierdo", d: "Cierran la punta del zócalo donde se acaba: a los lados del portón y de la puerta del baño.", draw: function (s) {
+      svgEl("rect", { x: 10, y: 60, width: 46, height: 22, fill: COL.zoc }, s); svgEl("rect", { x: 56, y: 58, width: 8, height: 26, fill: COL.tap }, s);
+      txt(s, 66, 52, "tapón", 10, "start"); svgEl("rect", { x: 92, y: 60, width: 46, height: 22, fill: "none", stroke: COL.pared, "stroke-dasharray": "4 3" }, s);
+      txt(s, 115, 100, "puerta", 10); } },
+  { t: "Perfil reductor", d: "Rampa que baja del piso nuevo al piso que ya está (la cerámica). Va en el portón por ahora y en la puerta del baño.", draw: function (s) {
+      svgEl("rect", { x: 6, y: 74, width: 70, height: 8, fill: "#9a6a45" }, s); svgEl("rect", { x: 6, y: 82, width: 130, height: 10, fill: "#cfc8b8" }, s);
+      svgEl("path", { d: "M62 74 L86 72 L120 82 L62 82 Z", fill: COL.red }, s); txt(s, 40, 66, "piso nuevo", 10); txt(s, 108, 108, "cerámica", 10); } },
+  { t: "Adaptador T (después)", d: "Une 2 pisos a la misma altura. Va en el portón cuando el café tenga su piso; ahí sale el reductor.", draw: function (s) {
+      svgEl("rect", { x: 6, y: 74, width: 58, height: 8, fill: "#9a6a45" }, s); svgEl("rect", { x: 78, y: 74, width: 58, height: 8, fill: "#7d8a8f" }, s);
+      svgEl("path", { d: "M54 70 L88 70 L88 74 L74 74 L74 92 L68 92 L68 74 L54 74 Z", fill: COL.int }, s); svgEl("rect", { x: 6, y: 92, width: 130, height: 6, fill: "#cfc8b8" }, s);
+      txt(s, 70, 62, "T", 12, "middle", { "font-weight": 700 }); } },
+  { t: "Perfil de grada (nariz)", d: "Va en la orilla de la gradita: tapa el canto del piso y no deja que se pele cuando lo pisan.", draw: function (s) {
+      svgEl("path", { d: "M6 50 L80 50 L80 100 L136 100 L136 112 L6 112 Z", fill: "#cfc8b8" }, s); svgEl("rect", { x: 6, y: 42, width: 66, height: 8, fill: "#9a6a45" }, s);
+      svgEl("rect", { x: 84, y: 92, width: 52, height: 8, fill: "#9a6a45" }, s);
+      svgEl("path", { d: "M66 38 L86 38 L86 66 L80 66 L80 46 L66 46 Z", fill: COL.gra }, s); txt(s, 40, 32, "arriba", 10); txt(s, 112, 84, "abajo", 10); } }
+];
+function drawPiezas() {
+  var box = document.getElementById("piezas");
+  PIEZAS.forEach(function (p) { var d = document.createElement("div"); d.className = "pieza";
+    var s = svgEl("svg", { viewBox: "0 0 142 124", role: "img", "aria-label": p.t }, d); p.draw(s);
+    var h = document.createElement("h3"); h.textContent = p.t; d.appendChild(h); var q = document.createElement("p"); q.textContent = p.d; d.appendChild(q); box.appendChild(d); });
+}
+
+// ---------- 3D ----------
+var MODES = [
+  { k: "todo", t: "Todo", sw: null, sub: "Todo lo de ahora: piso, zócalo, ángulos, tapones y perfiles.",
+    li: ["Lo café oscuro es el piso nuevo: A (11.45 m²), B (26.19) y C (8.70), arriba de la gradita.", "Lo gris se queda como está o va después: el café y la cocina, el cuartito y el baño.", "17 cajas para las 3 zonas (238 piezas). Con 8% de cortes hacen falta 50.05 m²; 17 cajas traen 52.2."],
+    pins: [["A · pasillo", [-230, 4, -40]], ["B · tramo largo", [220, 4, 80]], ["C · arriba de la gradita", [660, STEP_H + 4, 120]], ["Café: después", [-560, 4, 10]]] },
+  { k: "zoc", t: "Zócalo", sw: "--c-zoc", sub: "14 zócalos de 2.74 m en todas las paredes del pasillo.",
+    li: ["33.35 m de pared, 36.7 m con 10% de cortes: 14 piezas.", "No va en el portón ni en la puerta del baño: ahí termina con un tapón.", "La pared de la ventana grande lleva zócalo de punta a punta (9.59 m)."],
+    pins: [["Pared de la ventana grande", [300, 30, 278]], ["Entrante del lavamanos", [600, STEP_H + 30, -60]]] },
+  { k: "int", t: "Ángulos internos", sw: "--c-int", sub: "9 esquinas de adentro (I1 a I9) y 1 de reserva: 10.",
+    li: ["Van donde la pared hace rincón: el zócalo de una pared se encuentra con el de la otra.", "Contadas en el escaneo: I1 a I9 en el plano de arriba."], pins: [["I3", [775, 40, 278]], ["I1", [-352, 40, 163]]] },
+  { k: "ext", t: "Ángulos externos", sw: "--c-ext", sub: "5 esquinas que salen (E1 a E5) y 1 de reserva: 6.",
+    li: ["Van donde la esquina sale hacia el cuarto: el cuartito, el entrante junto al lavamanos, la punta del muro de 1.68 m y el entrante de la entrada."],
+    pins: [["E1 cuartito", [-184, 40, 163]], ["E2 y E3 lavamanos", [600, STEP_H + 40, -50]]] },
+  { k: "tap", t: "Tapones", sw: "--c-tap", sub: "4 tapones: 2 derechos y 2 izquierdos, donde el zócalo termina.",
+    li: ["T1 y T2: los 2 lados del portón, del lado del pasillo.", "T3 y T4: los 2 lados de la puerta del baño.", "Los del lado del café van después, con el piso del café."],
+    pins: [["T1 y T2 portón", [-352, 40, -80]], ["T3 y T4 baño", [730, STEP_H + 40, -160]]] },
+  { k: "red", t: "Reductores", sw: "--c-red", sub: "2 reductores: el portón y la puerta del baño.",
+    li: ["Portón (1.78 m): el piso nuevo termina contra la cerámica del café. Cuando el café tenga su piso, aquí va el adaptador T.", "Puerta del baño (0.73 m): solo si el piso no entra al baño."],
+    pins: [["Portón 1.78 m", [-352, 10, -78]], ["Puerta del baño", [731, STEP_H + 10, -161]]] },
+  { k: "gra", t: "Perfil de grada", sw: "--c-gra", sub: "La orilla de la gradita mide unos 3.29 m: 2 perfiles de 2.40 m.",
+    li: ["La gradita está a 13.23 m de la pared de la calle. El escaneo no marca el escalón: mídelo.", "Si mide 2.40 m o menos, basta 1. Si ya pediste 1, pide la otra en la tienda.", "El alto del escalón no está medido: en el 3D es un dibujo."],
+    pins: [["Gradita ≈ 3.29 m", [548, STEP_H + 8, 120]]] },
+  { k: "tab", t: "Tablas", sw: null, sub: "Las tablas van a lo largo, hacia el fondo.",
+    li: ["Así lo decidiste el 10 nov.", "8% de cortes: en orillas y esquinas.", "Todas del mismo lote. Si llega otro lote, va arriba de la gradita, separado por el perfil."],
+    pins: [["Hacia el fondo", [300, 6, 0]]] }
+];
+var VIEWS = [
+  { t: "Desde el portón", th: -90, ph: 32, r: 1050, tgt: [150, 0, 30] },
+  { t: "Desde arriba", th: 90, ph: 80, r: 1950, tgt: [60, 0, 15] },
+  { t: "Desde el baño", th: 90, ph: 26, r: 950, tgt: [250, 0, 40] },
+  { t: "La gradita", th: -62, ph: 24, r: 520, tgt: [560, 8, 110] }
+];
+var viewer = document.getElementById("viewer"), labels = document.getElementById("labels");
+var hasGL = typeof THREE !== "undefined" && (function () { try { var c = document.createElement("canvas"); return !!(c.getContext("webgl") || c.getContext("experimental-webgl")); } catch (e) { return false; } })();
+var renderer, scene, camera, groups = {}, pinEls = [], dirty = true, mode = 0;
+var cam = { th: -Math.PI / 2, ph: 0.55, r: 1050, tgt: null }, camGoal = null;
+
+function mat(c, o) { o = o || {}; o.color = new THREE.Color(c); return new THREE.MeshStandardMaterial(o); }
+function shapeMesh(pts, y, m) {
+  var sh = new THREE.Shape(); pts.forEach(function (p, i) { if (i) sh.lineTo(p[0], -p[1]); else sh.moveTo(p[0], -p[1]); });
+  var g = new THREE.ShapeGeometry(sh); var me = new THREE.Mesh(g, m); me.rotation.x = -Math.PI / 2; me.position.y = y; return me;
+}
+function seg(a, b, h, t, y0, m) { // pieza a lo largo de un tramo
+  var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); var me = new THREE.Mesh(new THREE.BoxGeometry(L, h, t), m);
+  me.position.set((a[0] + b[0]) / 2, y0 + h / 2, (a[1] + b[1]) / 2); me.rotation.y = -Math.atan2(dz, dx); return me;
+}
+function inPoly(x, z, P) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var xi = P[i][0], zi = P[i][1], xj = P[j][0], zj = P[j][1];
+  if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
+function inside(x, z) { return inPoly(x, z, ZA) || inPoly(x, z, ZB) || inPoly(x, z, ZC); }
+function yAt(x) { return x > 547.8 ? STEP_H : 0; }
+function plankTex() {
+  var c = document.createElement("canvas"); c.width = 256; c.height = 256; var g = c.getContext("2d");
+  g.fillStyle = "#8f6040"; g.fillRect(0, 0, 256, 256);
+  for (var r = 0; r < 8; r++) { g.fillStyle = r % 2 ? "#946645" : "#865a3a"; g.fillRect(0, r * 32, 256, 31); g.fillStyle = "#5e3c25"; g.fillRect(0, r * 32 + 31, 256, 1);
+    var off = (r * 97) % 256; g.fillRect(off, r * 32, 2, 32); }
+  var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 140, 1 / 140); return t;
+}
+function build() {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  viewer.insertBefore(renderer.domElement, viewer.firstChild);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(42, 1, 5, 9000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8170, 0.85)); var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(-300, 900, 500); scene.add(dl);
+  var gris = mat("#c9c2b2"), grisOsc = mat("#b4ac9b"), piso = mat("#ffffff", { map: plankTex() }), pared = mat("#ece6d9");
+  var base = new THREE.Group(); scene.add(base);
+  base.add(shapeMesh(ZD, 0.2, gris)); base.add(shapeMesh(ZCUART, 0.2, grisOsc)); base.add(shapeMesh(ZBANO, STEP_H + 0.2, grisOsc));
+  base.add(shapeMesh(ZA, 0.6, piso)); base.add(shapeMesh(ZB, 0.6, piso)); base.add(shapeMesh(ZC, STEP_H + 0.6, piso));
+  var riser = seg([547.8, -50.6], [547.8, 278.1], STEP_H, 1, 0, mat("#7a5236")); riser.position.x -= 0.6; base.add(riser);
+  var stepBlock = shapeMesh(ZC, STEP_H, mat("#d9d2c2")); base.add(stepBlock);
+  WALLS.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]]; base.add(seg(a, b, 60, 11, Math.min(w[0], w[2]) >= 547 ? STEP_H : 0, pared)); });
+  function grp(k) { var g = new THREE.Group(); groups[k] = g; scene.add(g); return g; }
+  var gz = grp("zoc"), mz = mat(COL.zoc);
+  ZOC.forEach(function (w) { var a = [w[0], w[1]], b = [w[2], w[3]]; var y = (w[0] >= 547.7 && w[2] >= 547.7) ? STEP_H : 0;
+    var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, mx = (a[0] + b[0]) / 2, mzz = (a[1] + b[1]) / 2;
+    var sgn = inside(mx + nx * 15, mzz + nz * 15) ? 1 : -1; // el zócalo va del lado del piso nuevo
+    var me = seg(a, b, 10, 2.5, y + 0.6, mz); me.position.x += nx * 7 * sgn; me.position.z += nz * 7 * sgn; gz.add(me); });
+  function posts(list, k, color) { var g = grp(k), m = mat(color); list.forEach(function (p) { var c = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 50, 18), m); c.position.set(p[0], yAt(p[0] + (k === "int" || k === "ext" ? -1 : 0)) + 23, p[1]); g.add(c); }); }
+  posts(INT, "int", COL.int); posts(EXT, "ext", COL.ext); posts(TAP, "tap", COL.tap);
+  var gr = grp("red"), mr = mat(COL.red); RED.forEach(function (r) { gr.add(seg([r[0], r[1]], [r[2], r[3]], 4, 9, r[0] > 547 ? STEP_H + 0.6 : 0.6, mr)); });
+  var gg = grp("gra"), mg = mat(COL.gra); var nose = seg([GRA[0], GRA[1]], [GRA[2], GRA[3]], 4, 9, STEP_H, mg); nose.position.x -= 2; gg.add(nose);
+  var ga = grp("tab"), ma = mat("#fffdf7");
+  [[-40, -60], [180, -60], [400, -60], [-40, 160], [180, 160], [400, 160]].forEach(function (p) {
+    var sh = seg([p[0], p[1]], [p[0] + 90, p[1]], 2, 6, 1, ma); ga.add(sh);
+    var head = new THREE.Mesh(new THREE.ConeGeometry(12, 26, 12), ma); head.rotation.z = -Math.PI / 2; head.position.set(p[0] + 100, 2, p[1]); ga.add(head); });
+  onResize(); window.addEventListener("resize", onResize); initControls();
+}
+function onResize() { if (!renderer) return; var w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+function viewGoal(v) { return { th: v.th * Math.PI / 180, ph: v.ph * Math.PI / 180, r: v.r * (viewer.clientWidth < 500 ? 1.3 : 1), tgt: new THREE.Vector3(v.tgt[0], v.tgt[1], v.tgt[2]) }; }
+function placeCam() {
+  camera.position.set(cam.tgt.x + cam.r * Math.cos(cam.ph) * Math.sin(cam.th), cam.tgt.y + cam.r * Math.sin(cam.ph), cam.tgt.z + cam.r * Math.cos(cam.ph) * Math.cos(cam.th));
+  camera.lookAt(cam.tgt);
+}
+function initControls() {
+  var el = renderer.domElement, ptrs = {}, pd = 0;
+  function dist() { var k = Object.keys(ptrs); if (k.length < 2) return 0; var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  el.addEventListener("pointerdown", function (e) { try { el.setPointerCapture(e.pointerId); } catch (x) {} ptrs[e.pointerId] = [e.clientX, e.clientY]; camGoal = null; pd = dist(); });
+  el.addEventListener("pointermove", function (e) {
+    if (!ptrs[e.pointerId]) return; var p = ptrs[e.pointerId], dx = e.clientX - p[0], dy = e.clientY - p[1]; ptrs[e.pointerId] = [e.clientX, e.clientY];
+    var n = Object.keys(ptrs).length;
+    if (n === 1) { cam.th -= dx * 0.008; cam.ph = Math.max(0.05, Math.min(1.45, cam.ph + dy * 0.006)); }
+    else if (n === 2) { var d = dist(); if (pd > 0 && d > 0) cam.r = Math.max(200, Math.min(3000, cam.r * pd / d)); pd = d; }
+    dirty = true; });
+  function up(e) { delete ptrs[e.pointerId]; pd = dist(); }
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", function (e) { e.preventDefault(); camGoal = null; cam.r = Math.max(200, Math.min(3000, cam.r * Math.exp(e.deltaY * 0.001))); dirty = true; }, { passive: false });
+}
+var modesEl = document.getElementById("modes"), viewsEl = document.getElementById("views"), noteEl = document.getElementById("note");
+MODES.forEach(function (m, i) { var b = document.createElement("button"); if (m.sw) { var d = document.createElement("span"); d.className = "dot"; d.style.background = css(m.sw); b.appendChild(d); }
+  b.appendChild(document.createTextNode(m.t)); b.addEventListener("click", function () { setMode(i); }); modesEl.appendChild(b); });
+VIEWS.forEach(function (v, i) { var b = document.createElement("button"); b.textContent = v.t; b.addEventListener("click", function () { setView(i); }); viewsEl.appendChild(b); });
+function setMode(i) {
+  mode = i; var m = MODES[i];
+  Array.prototype.forEach.call(modesEl.querySelectorAll("button"), function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+  document.getElementById("ovMode").textContent = m.t; document.getElementById("subtitle").textContent = m.sub;
+  noteEl.innerHTML = ""; var h = document.createElement("h3"); h.textContent = m.t; noteEl.appendChild(h);
+  var ul = document.createElement("ul"); m.li.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); noteEl.appendChild(ul);
+  if (hasGL) {
+    Object.keys(groups).forEach(function (k) { groups[k].visible = (m.k === "todo" && k !== "tab") || m.k === k; });
+    labels.innerHTML = ""; pinEls = m.pins.map(function (p) { var d = document.createElement("div"); d.className = "pin"; d.textContent = p[0]; labels.appendChild(d); return { el: d, v: new THREE.Vector3(p[1][0], p[1][1], p[1][2]) }; });
+  }
+  dirty = true;
+}
+function setView(i) {
+  Array.prototype.forEach.call(viewsEl.querySelectorAll("button"), function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+  if (hasGL) camGoal = viewGoal(VIEWS[i]); dirty = true;
+}
+function frame() {
+  requestAnimationFrame(frame);
+  var anim = false;
+  if (camGoal) { var k = 0.09; var dth = camGoal.th - cam.th; cam.th += dth * k; cam.ph += (camGoal.ph - cam.ph) * k; cam.r += (camGoal.r - cam.r) * k; cam.tgt.lerp(camGoal.tgt, k);
+    if (Math.abs(dth) < 0.002 && Math.abs(camGoal.ph - cam.ph) < 0.002 && Math.abs(camGoal.r - cam.r) < 0.5 && cam.tgt.distanceTo(camGoal.tgt) < 0.5) camGoal = null; anim = true; }
+  if (!anim && !dirty) return; dirty = false;
+  placeCam(); renderer.render(scene, camera);
+  var w = viewer.clientWidth, h = viewer.clientHeight, v = new THREE.Vector3();
+  pinEls.forEach(function (p) { v.copy(p.v).project(camera); var x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+    if (v.z > 1 || x < -40 || x > w + 40 || y < 34 || y > h - 40) { p.el.style.opacity = "0"; return; }
+    p.el.style.opacity = "1"; var bw = p.el.offsetWidth; x = Math.max(4, Math.min(w - bw - 4, x - bw / 2)); p.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y - 12) + "px)"; });
+}
+
+drawPlano(); drawPiezas();
+if (hasGL) {
+  try { cam.tgt = new THREE.Vector3(150, 0, 30); build(); var g0 = viewGoal(VIEWS[0]); cam.th = g0.th; cam.ph = g0.ph; cam.r = g0.r; cam.tgt.copy(g0.tgt); requestAnimationFrame(frame); }
+  catch (e) { hasGL = false; document.getElementById("fallback").hidden = false; }
+} else { document.getElementById("fallback").hidden = false; }
+setMode(0); setView(0);
+})();
+</script>
+</body>
+</html>
