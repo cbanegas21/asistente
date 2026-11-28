@@ -122,6 +122,7 @@ td a { font-size: 0.8rem; }
 ul.plain, ol.plain { padding-left: 1.2em; margin: 8px 0; }
 ul.plain li, ol.plain li { margin: 5px 0; }
 footer { font-size: 0.85rem; color: var(--muted); }
+code { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -792,11 +793,11 @@ BUILD.push({ d: 11, f: function () {
   var qr = add(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 238, 12, 1, false, Math.PI, Math.PI / 2), MAT.pvc)); qr.rotation.z = Math.PI / 2; qr.position.set(0, 0.32, -69.2);
   var zc = add(zocalo(238)); zc.position.set(0, 0, -70);
   on(function (t) { qr.visible = t > 3 && t < 6.6; cz.visible = t < 7; zc.visible = t > 7.4; zc.position.y = lerp(12, 0, E(t, 7.4, 8.6)); });
-  addLabel("¿Tu pared tiene un zócalo de cerámica así? Dímelo", [0, 14, -69], 0.3, 3);
-  addLabel("Si sí: se deja y se tapa la junta con cuarto bocel (IVC)", [40, 6, -66], 3.2, 6.6);
-  addLabel("Si no: el zócalo de canaleta con clip, el que pediste", [-40, 16, -66], 7.6, 999);
+  addLabel("Pared con zócalo de cerámica: el piso llega con su junta de 10 mm", [0, 14, -69], 0.3, 3);
+  addLabel("Recomendado: se deja y va cuarto bocel al pie, pegado a la cerámica (IVC)", [40, 6, -66], 3.2, 6.6);
+  addLabel("Si lo quitas con cincel (polvo y resane), va el de canaleta con clip", [-40, 16, -66], 7.6, 999);
   cam([[0, [60, 40, 60], [0, 5, -66]], [11, [50, 30, 45], [0, 4, -68]]]);
-  subs([[0, "Mira la orilla de abajo de cada pared"], [3.2, "Opción: cuarto bocel encima de la junta"], [7.4, "Sin zócalo de cerámica: el de canaleta"]]);
+  subs([[0, "Pared por pared: ¿tiene zócalo de cerámica?"], [3.2, "Recomendado: dejarlo y poner cuarto bocel"], [7.4, "La otra opción: quitarlo y poner el de canaleta"]]);
 } });
 
 /* 8. Marcos y la puerta del baño */
