@@ -106,13 +106,14 @@ svg text { font-family: var(--font-mono); fill: var(--ink); }
 .pieza h3 { margin: 4px 0 2px; font-size: 1.05rem; }
 .pieza p { margin: 2px 0; font-size: 0.85rem; color: var(--muted); }
 ul.l li { margin: 5px 0; }
-table.opt { font-size: 0.86rem; }
-table.opt th, table.opt td { padding: 6px 5px; text-align: right; }
+table.opt { font-size: 0.8rem; }
+table.opt th, table.opt td { padding: 5px 3px; text-align: right; }
+@media (max-width: 640px) { #opciones { padding-left: 10px; padding-right: 10px; } }
 table.opt td:first-child, table.opt th:first-child { text-align: left; }
-table.opt th { color: var(--ink); font-size: 0.98rem; vertical-align: bottom; }
-table.opt .note { font-size: 0.74rem; }
+table.opt th { color: var(--ink); font-size: 0.9rem; vertical-align: bottom; }
+table.opt .note { font-size: 0.7rem; }
 table.opt td.sel, table.opt th.sel { background: rgba(217, 98, 0, 0.14); }
-table.opt tr.tot td { font-size: 0.95rem; }
+table.opt tr.tot td { font-size: 0.84rem; }
 button.tog { font: inherit; font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; min-height: 36px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
 button.tog[aria-pressed="true"] { background: #c9a26b; color: #15130e; border-color: #a5824f; }
 #wallTable td { font-size: 0.88rem; }
@@ -304,13 +305,13 @@ function renderTable() {
     ["", function (o) { return "<b>" + o.n + ". " + o.t + "</b><br><span class=note>" + o.d + "</span>"; }],
     ["m² de piso", function (o, r) { return r.m2.toFixed(2); }],
     ["Con 8% de cortes", function (o, r) { return r.cut.toFixed(2); }],
-    ["Cajas (piezas)", function (o, r) { return "<b>" + r.boxes + "</b> (" + r.pcs + ")"; }],
+    ["Cajas", function (o, r) { return "<b>" + r.boxes + "</b><br><span class=note>" + r.pcs + " piezas</span>"; }],
     ["Piso", function (o, r) { return money(r.floor); }],
-    ["Zócalo de canaleta", function (o, r) { return r.zp + " <span class=note>(" + r.pvcL.toFixed(2) + " m)</span>"; }],
-    ["Cuarto bocel", function (o, r) { return r.qp + (r.qp ? " <span class=note>(" + r.qtrL.toFixed(2) + " m)</span>" : ""); }],
+    ["Zócalo de canaleta", function (o, r) { return r.zp + "<br><span class=note>" + r.pvcL.toFixed(2) + " m</span>"; }],
+    ["Cuarto bocel", function (o, r) { return r.qp + (r.qp ? "<br><span class=note>" + r.qtrL.toFixed(2) + " m</span>" : ""); }],
     ["Ángulos internos", function (o, r) { return r.ni; }],
     ["Ángulos externos", function (o, r) { return r.ne; }],
-    ["Tapones", function (o, r) { return r.nt + (r.nt ? " <span class=note>(" + Math.ceil(r.nt / 2) + " y " + Math.floor(r.nt / 2) + ")</span>" : ""); }],
+    ["Tapones", function (o, r) { return r.nt + (r.nt ? "<br><span class=note>" + Math.ceil(r.nt / 2) + " y " + Math.floor(r.nt / 2) + "</span>" : ""); }],
     ["Reductores", function (o, r) { return r.nr; }],
     ["Perfil de grada", function (o, r) { return r.ng; }],
     ["Accesorios", function (o, r) { return money(r.acc); }],
@@ -376,13 +377,13 @@ function drawLayer() {
   svgEl("line", { x1: SX(GRA[1]), y1: SY(GRA[0]), x2: SX(GRA[3]), y2: SY(GRA[2]), stroke: o.gradita === "nariz" ? COL.gra : COL.qtr, "stroke-width": 11 }, layer);
   // números de pared
   WS.forEach(function (w) { var q = normalIn(w), d = 24, x = SX(q[3] + q[1] * d), y = SY(q[2] + q[0] * d);
-    if (w[0] === 15) { x = SX(-150); y = SY(790); } if (w[0] === 22) { x = SX(-185); y = SY(790); }
+    if (w[0] === 15) { x = SX(-128); y = SY(722); } if (w[0] === 22) { x = SX(-175); y = SY(750); } if (w[0] === 23) { x = SX(-200); y = SY(690); }
     svgEl("circle", { cx: x, cy: y, r: 11, fill: "#fffdf7", stroke: "#8a8270", "stroke-width": 1.2 }, layer);
     txt(layer, x, y + 4.5, String(w[0]), 12, "middle", { style: "fill:#4c473d", "font-weight": 700 }); });
   // rótulos
   var halo = { "font-weight": 700, style: "fill:#15130e", "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 };
   txt(layer, SX(10), SY(-590), "CAFÉ Y COCINA", 26, "middle", { "font-weight": 700 }); txt(layer, SX(10), SY(-560), "después, otro piso", 19);
-  txt(layer, SX(220), SY(-275), "cuartito", 17); txt(layer, SX(-215), SY(700), "baño", 17, "middle", halo);
+  txt(layer, SX(220), SY(-275), "cuartito", 17); txt(layer, SX(-215), SY(796), "baño", 15, "middle", { "font-weight": 700 });
   txt(layer, SX(-30), SY(-195), "A · 11.45 m²", 20, "middle", halo); txt(layer, SX(80), SY(220), "B · 26.19 m²", 22, "middle", halo); txt(layer, SX(110), SY(660), "C · 8.70 m²", 20, "middle", halo);
   txt(layer, SX(-60), SY(-385), "portón 1.78 m", 17, "middle", { style: "fill:" + COL.red, "font-weight": 700 });
   txt(layer, SX(115), SY(530), "gradita ≈ 3.29 m · 8 cm", 16, "middle", { style: "fill:" + (o.gradita === "nariz" ? COL.gra : "#7a5a2e"), "font-weight": 700, "paint-order": "stroke", stroke: "#fffdf7", "stroke-width": 5 });
@@ -394,12 +395,12 @@ function drawLayer() {
   // marcadores de la opción
   var ci = 0, ce = 0;
   CORN.forEach(function (c) { if (c[5].indexOf(o.n) < 0) return; if (CER[c[3]] && CER[c[4]]) return;
-    var lab = c[2] === "i" ? "I" + (++ci) : "E" + (++ce), off = c[6] ? 22 : 0; mark(c[0] - off, c[1] + (c[6] ? -8 : 0), c[2] === "i" ? COL.int : COL.ext, lab); });
-  var ct = 0; TAPS.forEach(function (t) { if (t[3].indexOf(o.n) < 0 || CER[t[2]]) return; var dx = t[2] === 15 ? -24 : t[2] === 16 ? 6 : 0; mark(t[0] + dx, t[1], COL.tap, "T" + (++ct)); });
+    var lab = c[2] === "i" ? "I" + (++ci) : "E" + (++ce); mark(c[6] ? 760 : c[0], c[6] ? -194 : c[1], c[2] === "i" ? COL.int : COL.ext, lab); });
+  var ct = 0; TAPS.forEach(function (t) { if (t[3].indexOf(o.n) < 0 || CER[t[2]]) return; var D = { 15: [744, -150], 16: [701, -146], 22: [733, -203], 23: [706, -180] }[t[2]] || [t[0], t[1]]; mark(D[0], D[1], COL.tap, "T" + (++ct)); });
 }
-function mark(x, z, color, lab) { var g = svgEl("g", {}, layer);
-  svgEl("circle", { cx: SX(z), cy: SY(x), r: 14, fill: color, stroke: "#fffdf7", "stroke-width": 2.5 }, g);
-  txt(g, SX(z), SY(x) + 5.5, lab, lab.length > 2 ? 12 : 14, "middle", { style: "fill:#ffffff", "font-weight": 700 }); }
+function mark(x, z, color, lab) { var g = svgEl("g", {}, layer), sm = x > 640 && z < -140, r = sm ? 10 : 14;
+  svgEl("circle", { cx: SX(z), cy: SY(x), r: r, fill: color, stroke: "#fffdf7", "stroke-width": sm ? 1.8 : 2.5 }, g);
+  txt(g, SX(z), SY(x) + (sm ? 3.6 : 5.5), lab, sm ? 9 : (lab.length > 2 ? 12 : 14), "middle", { style: "fill:#ffffff", "font-weight": 700 }); }
 function drawLegend() {
   var lg = document.getElementById("legend");
   [["Piso nuevo de la opción", "#9a6a45"], ["Se queda o va después", "#cfc8b8"], ["Zócalo de canaleta", COL.zoc], ["Cuarto bocel", COL.qtr], ["I: ángulo interno", COL.int], ["E: ángulo externo", COL.ext],
