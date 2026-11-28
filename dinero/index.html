@@ -161,6 +161,14 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 .warnbox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--r);padding:12px 14px}
 .warnbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .muted{color:var(--muted);font-size:.84rem}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.yn:last-of-type{border-bottom:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--sunk);padding:6px 14px;cursor:pointer;font-size:.85rem;min-width:3.2em}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"].si{background:var(--accent);color:var(--card);font-weight:600}
+.seg button[aria-pressed="true"].no{background:var(--warn);color:var(--card);font-weight:600}
+.known{margin:4px 0 0;padding-left:18px;font-size:.84rem;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
 @media (prefers-reduced-motion:no-preference){.day{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -178,6 +186,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 
   <section id="hoy" aria-labelledby="h-hoy">
     <h2 id="h-hoy">Cómo estás hoy</h2>
+    <div class="warnbox" id="primero"><b>Lo primero, el jueves 3:</b> la tarjeta de Ficohsa de Maxine, completa (unos L12,000, en mora desde hace como mes y medio), y la luz de la casa (1 mes pendiente; si se junta otro, la cortan). Va en cuanto llegue lo de Payoneer a BAC.</div>
     <div class="tiles" id="tiles"></div>
     <p class="say" id="frase"></p>
     <details class="src" data-src="hoy"><summary>De dónde sale</summary></details>
@@ -254,6 +263,13 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 
   <section id="confirmar" aria-labelledby="h-con">
     <h2 id="h-con">Por confirmar (solo tú lo sabes)</h2>
+    <div class="box" id="yapag">
+      <h3>¿Ya pagaste esto? (lo de noviembre)</h3>
+      <p class="muted">Toca Sí o No. Lo que marques como Sí queda pagado también en el calendario.</p>
+      <div id="yp"></div>
+      <h3>Lo que ya sé que pagaste</h3>
+      <ul class="known" id="yk"></ul>
+    </div>
     <div class="warnbox"><ul id="conf"></ul></div>
   </section>
   <p class="muted" id="pie"></p>
@@ -332,6 +348,9 @@ function row(o) {
 function paint() {
   document.querySelectorAll("input[type=checkbox][data-id]").forEach(cb => { cb.checked = isDone(cb.dataset.id); cb.closest(".row").classList.toggle("done", cb.checked); });
   document.querySelectorAll("[data-note]").forEach(n => { const v = state[n.dataset.note] && state[n.dataset.note].n; n.textContent = v || ""; n.hidden = !v; });
+  document.querySelectorAll("[data-yn]").forEach(r => { const st = state[r.dataset.yn], si = r.querySelector(".si"), no = r.querySelector(".no");
+    const yes = isDone(r.dataset.yn), notYet = !!(st && !st.h && /^No:/.test(st.n || ""));
+    si.setAttribute("aria-pressed", yes ? "true" : "false"); no.setAttribute("aria-pressed", notYet ? "true" : "false"); });
   if (D) paintGrid();
 }
 
@@ -343,7 +362,7 @@ function renderHoy() {
   add("Entra en diciembre", fmt0(H.entra_dic), "TechCow, Kajae, CA Fortune y 5 martes de Upwork");
   add("Sale en diciembre", fmt0(H.sale_dic), "Lo fijo, la Visa Clásica y lo de Cotoni antes del 15");
   add("Te queda al 31", fmt0(H.queda_dic), "Si todo entra a tiempo", H.queda_dic < 0 ? "neg" : "");
-  add("Debes en total", fmt0(H.deuda), "Tarjetas " + fmtK(H.deuda_partes.tarjetas) + ", préstamos " + fmtK(H.deuda_partes.prestamos) + ", Kevin " + fmtK(H.deuda_partes.personas) + ". Sin la Ford ni Credidemo (por confirmar)");
+  add("Debes en total", fmt0(H.deuda), "Tarjetas " + fmtK(H.deuda_partes.tarjetas) + ", préstamos " + fmtK(H.deuda_partes.prestamos) + ", Kevin " + fmtK(H.deuda_partes.personas) + ". Sin el saldo de la Ford ni de Credidemo (por confirmar)");
   add("Intereses al mes", fmt0(H.interes_mes), "Cálculo: saldo por tasa entre 12. Las tarjetas, si solo pagas el mínimo", "neg");
   $("#frase").textContent = H.frase;
 }
@@ -602,6 +621,15 @@ function renderListas() {
   grupo("Compras de Cotoni antes del 15 que pagas tú", D.compras, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + "." + (p.nota ? " " + p.nota : "") }));
   grupo("Lo que llega en enero", D.enero, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + (p.desde ? ". Desde: " + p.desde : "") + "." + (p.nota ? " " + p.nota : "") }));
   D.por_confirmar.forEach(x => $("#conf").appendChild(el("li", null, x)));
+  (D.ya_pagaste || []).forEach(q => {
+    const r = el("div", "yn"); r.dataset.yn = q.id; r.appendChild(el("span", null, q.que));
+    const g = el("div", "seg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "¿Ya pagaste " + q.que + "?");
+    const si = el("button", "si", "Sí"), no = el("button", "no", "No"); si.type = no.type = "button";
+    si.addEventListener("click", () => save(q.id, { h: true, n: (state[q.id] && state[q.id].n && !/^No:/.test(state[q.id].n)) ? state[q.id].n : "Sí: ya lo pagué" }));
+    no.addEventListener("click", () => save(q.id, { h: false, n: "No: todavía se debe" }));
+    g.appendChild(si); g.appendChild(no); r.appendChild(g); $("#yp").appendChild(r);
+  });
+  (D.ya_pagado || []).forEach(x => $("#yk").appendChild(el("li", null, x)));
   document.querySelectorAll("details.src[data-src]").forEach(d => { const u = el("ul"); (D.fuentes[d.dataset.src] || []).forEach(f => u.appendChild(el("li", null, f))); d.appendChild(u); });
   $("#pie").textContent = "Actualizado: " + D.actualizado + ". Cada monto dice de dónde sale; lo que no se sabe dice \"por confirmar\". Los intereses son cálculos, no lo que dice el banco.";
 }
