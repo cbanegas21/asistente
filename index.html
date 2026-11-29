@@ -179,9 +179,9 @@ body{margin:0}
 // Plan del asistente. Los datos y las marcas viven en el repo privado (aprobar-datos/asistente/), con la misma
 // llave que la página de aprobación (se guarda una vez por navegador en cbanegas21.github.io).
 const LS = (() => { try { return localStorage; } catch (_) { return { getItem: () => "", setItem: () => {} }; } })();
-let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "";
+let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas21/aprobar-datos";
 (function () {
-  const h = new URLSearchParams(location.hash.slice(1));
+  const h = new URLSearchParams(location.hash.slice(1).replace(/&amp;/g, "&"));
   if (h.get("k")) { K = h.get("k"); LS.setItem("aprobar_k", K); }
   if (h.get("r")) { R = h.get("r"); LS.setItem("aprobar_r", R); }
   if (h.get("k") || h.get("r")) history.replaceState(null, "", location.pathname + location.search);

@@ -280,9 +280,9 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
 "use strict";
 // Página de dinero (v2, 28 nov). Datos y marcas en el repo privado (aprobar-datos/asistente/), con la misma llave que el plan.
 const LS = (() => { try { const s = window.localStorage; s.getItem("x"); return s; } catch (_) { return { getItem: () => null, setItem: () => {} }; } })();
-let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "";
+let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas21/aprobar-datos";
 (function () {
-  const h = new URLSearchParams(location.hash.slice(1));
+  const h = new URLSearchParams(location.hash.slice(1).replace(/&amp;/g, "&"));
   if (h.get("k")) { K = h.get("k"); try { LS.setItem("aprobar_k", K); } catch (_) {} }
   if (h.get("r")) { R = h.get("r"); try { LS.setItem("aprobar_r", R); } catch (_) {} }
   if (h.get("k") || h.get("r")) history.replaceState(null, "", location.pathname + location.search);

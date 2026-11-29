@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var LS; try { LS = window.localStorage; LS.getItem("x"); } catch (_) { LS = { getItem: function () { return ""; }, setItem: function () {} }; }
-  var K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "";
+  var K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas21/aprobar-datos";
   var PAG = window.__PAGINA || "";
   var LENTAS = window.__LENTAS || [];   // colecciones que se juntan más tiempo antes de guardar (p. ej. la posición)
   var API = "https://api.github.com/repos/";
