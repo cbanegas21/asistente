@@ -208,7 +208,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
     </div>
     <div class="box">
       <h3 id="h-saldo">Cuánto te queda, día por día</h3>
-      <label class="start" for="inicio">Empiezas con lo que tienes hoy (el 26 nov dijiste unos L5,000; cámbialo): L <input id="inicio" type="number" inputmode="decimal" step="100" value="5000"></label>
+      <label class="start" for="inicio">Empiezas con lo que tienes hoy (1 dic: L6,400 de Cotoni y unos L2,000 de la caja; cámbialo): L <input id="inicio" type="number" inputmode="decimal" step="100" value="8400"></label>
       <div class="chart" id="chart" aria-describedby="h-saldo"></div>
       <p class="muted" id="chartnote"></p>
     </div>
@@ -359,9 +359,9 @@ function paint() {
 function renderHoy() {
   const H = D.hoy, tiles = $("#tiles");
   const add = (k, v, d, cls) => { const t = el("div", "tile " + (cls || "")); t.appendChild(el("span", "k", k)); t.appendChild(el("span", "v", v)); if (d) t.appendChild(el("span", "d", d)); tiles.appendChild(t); };
-  add("Tienes hoy", "Por confirmar", "El 22 nov: L2,794.29 y US$21.17. El 26 nov dijiste unos L5,000.", "pend");
-  add("Entra en diciembre", fmt0(H.entra_dic), "TechCow, Kajae, CA Fortune y 5 martes de Upwork");
-  add("Sale en diciembre", fmt0(H.sale_dic), "Lo fijo, la Visa Clásica y lo de Cotoni antes del 15");
+  add("Tienes hoy", fmt0(H.inicio || 0), H.efectivo_txt, "");
+  add("Entra en diciembre", fmt0(H.entra_dic), "TechCow, Kajae, CA Fortune, 5 martes de Upwork y lo que deja Cotoni (estimado)");
+  add("Sale en diciembre", fmt0(H.sale_dic), "Lo fijo, lo de Cotoni, la Visa Clásica y las compras de Cotoni");
   add("Te queda al 31", fmt0(H.queda_dic), "Si todo entra a tiempo", H.queda_dic < 0 ? "neg" : "");
   add("Debes en total", fmt0(H.deuda), "Tarjetas " + fmtK(H.deuda_partes.tarjetas) + ", préstamos " + fmtK(H.deuda_partes.prestamos) + ", Kevin " + fmtK(H.deuda_partes.personas) + ". Sin el saldo de la Ford ni de Credidemo (por confirmar)");
   add("Intereses al mes", fmt0(H.interes_mes), "Cálculo: saldo por tasa entre 12. Las tarjetas, si solo pagas el mínimo", "neg");
@@ -620,8 +620,8 @@ function renderListas() {
   const pillOf = e => e === "pagado" ? [["ok", "pagado"]] : e === "vencido" ? [["atr", "atrasado"]] : [];
   const cats = {}; D.pagos.forEach(p => (cats[p.cat] = cats[p.cat] || []).push(p));
   Object.entries(cats).forEach(([cat, ps]) => grupo(cat, ps, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + ". Desde: " + p.desde + "." + (p.nota ? " " + p.nota : ""), pills: pillOf(p.estado) })));
-  grupo("Cotoni, de su caja", D.cotoni, p => row({ id: p.id, title: p.que, amount: p.l, sign: p.l != null ? "out" : null, meta: p.dia + "." + (p.nota ? " " + p.nota : "") + (p.l == null ? " Monto por confirmar." : "") }));
-  grupo("Compras de Cotoni antes del 15 que pagas tú", D.compras, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + "." + (p.nota ? " " + p.nota : "") }));
+  grupo("Cotoni (ya va en el calendario)", D.cotoni, p => row({ id: p.id, title: p.que, amount: p.l, sign: p.l != null ? "out" : null, meta: p.dia + "." + (p.nota ? " " + p.nota : "") + (p.l == null ? " Monto por confirmar." : "") }));
+  grupo("Compras de Cotoni", D.compras, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + "." + (p.nota ? " " + p.nota : "") }));
   grupo("Lo que llega en enero", D.enero, p => row({ id: p.id, title: p.que, amount: p.l, sign: "out", meta: p.dia + (p.desde ? ". Desde: " + p.desde : "") + "." + (p.nota ? " " + p.nota : "") }));
   D.por_confirmar.forEach(x => $("#conf").appendChild(el("li", null, x)));
   (D.ya_pagaste || []).forEach(q => {
@@ -666,8 +666,8 @@ function renderAll() {
   renderHoy(); computeBalances(); renderGrid(); renderTarjetas(); renderPrestamos(); renderPersonas(); renderGanas(); renderGastos(); renderListas(); paint();
 }
 (async () => {
-  try { const v = LS.getItem("dinero_inicio"); if (v != null && v !== "") $("#inicio").value = v; } catch (_) {}
-  $("#inicio").addEventListener("input", () => { try { LS.setItem("dinero_inicio", $("#inicio").value); } catch (_) {} if (!D) return; computeBalances(); paintGrid(); renderPanel(); renderChart(); });
+  try { const v = LS.getItem("dinero_inicio_1dic"); if (v != null && v !== "") $("#inicio").value = v; } catch (_) {}
+  $("#inicio").addEventListener("input", () => { try { LS.setItem("dinero_inicio_1dic", $("#inicio").value); } catch (_) {} if (!D) return; computeBalances(); paintGrid(); renderPanel(); renderChart(); });
   $("#prev").addEventListener("click", () => { if (mi > 0) { mi--; selKey = null; renderGrid(); } });
   $("#next").addEventListener("click", () => { if (mi < MONTHS.length - 1) { mi++; selKey = null; renderGrid(); } });
   let rz = null; window.addEventListener("resize", () => { $("#tip").hidden = true; clearTimeout(rz); rz = setTimeout(() => { if (D) { renderChart(); renderWeeks(); } }, 200); });
