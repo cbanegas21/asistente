@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Principal</title>
+<style>:root{--bg:#f4f6f3;--card:#fff;--ink:#1d2421;--muted:#5f6b66;--line:#dde3df;--accent:#1f7a62;--ok:#1b6a3a;--okbg:#e3f3e8;--warn:#a23b2a;--warnbg:#fbe9e5}
+@media (prefers-color-scheme: dark){:root{--bg:#121715;--card:#1a211e;--ink:#e7ece9;--muted:#9aa8a2;--line:#2b3531;--accent:#5cc6a5;--ok:#7fd69c;--okbg:#17301f;--warn:#ef8a78;--warnbg:#3a221d;color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:0 0 12px}
+.llave{border-radius:12px;padding:14px 16px;margin:0 0 8px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.llave.bien{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.llave.mal{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+nav.saltos{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+nav.saltos a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none;font-size:.95rem}
+h2{font-size:1.1rem;margin:28px 0 10px;scroll-margin-top:12px}
+.lista{display:flex;flex-direction:column;gap:10px}
+.lista a{display:block;min-height:64px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
+.lista a:active{background:var(--line)}
+.lista b{display:block;font-size:1.05rem;line-height:1.3}
+.lista span{display:block;margin-top:4px;color:var(--muted);font-size:.93rem}
+.lista em{font-style:normal;white-space:nowrap}
+.falta{padding:14px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.93rem}
+.pie{margin-top:32px;text-align:center}.pie a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600}</style>
+</head>
+<body>
+<main>
+<h1>Principal</h1>
+<p id="llave" class="llave" role="status">Revisando tu llave…</p>
+<nav class="saltos" aria-label="Secciones"><a href="#s1">Hoy</a><a href="#s2">Cotoni</a><a href="#s3">Compras</a><a href="#s4">Dinero</a><a href="#s5">Casa, carros y personal</a><a href="#s6">El libro por tema</a><a href="#s7">Reels</a><a href="#s8">Archivo (lo viejo)</a></nav>
+<h2 id="s1">Hoy</h2>
+<div class="lista">
+<a href="../"><b>Plan del día</b><span>Lo de hoy y de cada día, con lo que marcas · <em>al 22 dic</em></span></a>
+<a href="../hoy/"><b>Resumen de todo (HOY)</b><span>El estado de todo, en corto · <em>al 24 dic</em></span></a>
+<a href="https://cbanegas21.github.io/aprobar/"><b>Página de aprobación</b><span>Los textos de tus trabajos que esperan tu clic · <em>siempre al día</em></span></a>
+</div>
+<h2 id="s2">Cotoni</h2>
+<div class="lista">
+<a href="../contratar/"><b>Contratar: pasos y entrevistas</b><span>Los pasos para contratar y las entrevistas, con lo que marcas · <em>21 dic</em></span></a>
+<a href="../entrevista-23dic/"><b>Entrevista nueva (v3)</b><span>Cómo escoger a la primera persona: preguntas y puntaje · <em>al 23 dic</em></span></a>
+<a href="../tramites-23dic/"><b>Trámites después del contrato</b><span>Lo que sigue después de firmar, paso a paso y con plazos · <em>al 23 dic</em></span></a>
+<a href="../carta/"><b>Carta para imprimir</b><span>La carta lista para la impresora · <em>30 oct</em></span></a>
+<a href="../carta-9nov/"><b>Carta: borrador del 9 nov</b><span>El borrador de la carta · <em>9 nov</em></span></a>
+<a href="../fachada-23dic/"><b>Vinil, ventanas de la fachada y cuadros</b><span>Lo que ya existe para el diseño de la fachada y los cuadros 8x10 · <em>al 23 dic</em></span></a>
+<a href="../piso-spc/"><b>Piso SPC</b><span>La investigación de pisos · <em>15 nov</em></span></a>
+<a href="../piso/"><b>Piso del pasillo: plano</b><span>El plano del pasillo con sus piezas · <em>28 nov</em></span></a>
+<a href="../piso/guia/"><b>Poner el piso: guía en 3D</b><span>Paso a paso para instalarlo · <em>28 nov</em></span></a>
+<a href="../mesas-guia/"><b>Guía de las mesas</b><span>Las 2 mesas: pasos en 3D, cortes, tornillos y compras · <em>3 nov</em></span></a>
+<a href="../mesas-modelos/"><b>Modelos de mesa en 3D</b><span>Los modelos para comparar · <em>3 nov</em></span></a>
+<a href="../altura-mesa/"><b>Altura y estilos de las mesas</b><span>Qué altura conviene y los estilos · <em>29 oct</em></span></a>
+<a href="../madererias/"><b>Madererías para las mesas</b><span>Madererías con su mapa · <em>30 oct</em></span></a>
+<a href="../mesas/"><b>Mesas en 3D animado</b><span>Las 2 mesas de pino armándose paso a paso · <em>25 nov</em></span></a>
+<a href="../mesas-plano/"><b>Plano de las mesas</b><span>Los dibujos con sus medidas · <em>25 nov</em></span></a>
+</div>
+<h2 id="s3">Compras</h2>
+<div class="lista">
+<a href="../recipientes-23dic/"><b>Recipientes de la altura de una pajilla</b><span>Transparentes, con tapa y baratos, en Tegucigalpa · <em>al 23 dic</em></span></a>
+<a href="../dtf-23dic/"><b>Logo en camisas y tazas (DTF)</b><span>Si tu impresora imprime DTF, quién lo hace y a cuánto sale · <em>al 23 dic</em></span></a>
+<a href="../catalogos-14nov/"><b>Catálogos de las 4 tiendas</b><span>PriceSmart, Paiz, La Mundial y Larach: la mejor opción de cada compra · <em>14 nov</em></span></a>
+<a href="../catalogo-5nov/"><b>Catálogo de compras</b><span>Productos por tema, con especificaciones y precio · <em>5 y 6 nov</em></span></a>
+<a href="../compras-investigadas/"><b>Compras investigadas</b><span>Cada cosa con varias opciones y su veredicto; escoges la tuya · <em>3 nov</em></span></a>
+<a href="../compras/"><b>Todas las compras</b><span>Cada compra con su opción en Amazon y la de aquí · <em>30 oct</em></span></a>
+<a href="../super/"><b>Súper al por mayor</b><span>Lo del súper, en Walmart o PriceSmart · <em>31 oct</em></span></a>
+</div>
+<h2 id="s4">Dinero</h2>
+<div class="lista">
+<p class="falta">Plan de finanzas: todavía no está en el teléfono.</p>
+<a href="../informe-4dic/"><b>Informe del 4 dic</b><span>La investigación del 4 dic, con su proyección a junio · <em>4 dic</em></span></a>
+<a href="../dinero/"><b>Tu dinero (28 nov)</b><span>El calendario de pagos con casillas; el plan vigente es el del 22 dic · <em>28 nov</em></span></a>
+</div>
+<h2 id="s5">Casa, carros y personal</h2>
+<div class="lista">
+<a href="../rav4-caja/"><b>Caja de la RAV4 en 3D</b><span>Aceite de la caja y refrigerante: cómo corre cada líquido · <em>29 oct</em></span></a>
+<a href="../libro-casa/"><b>Libro: casa, carros y personal</b><span>Cómo está cada cosa de la casa, los carros y lo personal · <em>al 24 dic</em></span></a>
+</div>
+<h2 id="s6">El libro por tema</h2>
+<div class="lista">
+<a href="../libro-proyectos/"><b>Proyectos, trabajos y calendario</b><span>Tus trabajos, proyectos y calendario fijo · <em>al 24 dic</em></span></a>
+<a href="../libro-tramites/"><b>Trámites y personal de Cotoni</b><span>Permisos, impuestos y la persona que se contrata · <em>al 24 dic</em></span></a>
+<a href="../libro-operacion/"><b>Cotoni día a día y redes</b><span>El día a día del café y sus redes · <em>al 24 dic</em></span></a>
+<a href="../libro-carta-sistema/"><b>Carta y sistema de Cotoni</b><span>La carta y el sistema de caja e inventario · <em>al 23 dic</em></span></a>
+<a href="../libro-remodelacion/"><b>Remodelación de Cotoni</b><span>Piso, mesas, pintura, fachada y decoración · <em>al 23 dic</em></span></a>
+<a href="../libro-compras/"><b>Compras</b><span>Lo que falta comprar y lo ya comprado · <em>al 23 dic</em></span></a>
+<a href="../libro-pagos/"><b>Dinero, pagos e ingresos</b><span>Lo que entra y lo que se paga · <em>al 24 dic</em></span></a>
+<a href="../libro-deudas/"><b>Dinero, préstamos y tarjetas</b><span>Préstamos, tarjetas y cómo se van pagando · <em>al 24 dic</em></span></a>
+<a href="../libro-casa/"><b>Casa, carros y personal</b><span>Cómo está cada cosa de la casa, los carros y lo personal · <em>al 24 dic</em></span></a>
+<a href="../libro-reglas/"><b>Tus reglas</b><span>Cómo quieres que trabaje el asistente · <em>al 23 dic</em></span></a>
+</div>
+<h2 id="s7">Reels</h2>
+<div class="lista">
+<a href="../reels-notas/"><b>Notas de mis reels</b><span>Los reels de la bóveda, uno por uno, con tus notas · <em>18 nov</em></span></a>
+<a href="../reels-productos/"><b>Reels con productos</b><span>Los reels que nombran algo comprable · <em>13 nov</em></span></a>
+<a href="../reels-comida/"><b>Reels de comida</b><span>Las recetas de los reels para decidir · <em>29 oct</em></span></a>
+<a href="../revision/"><b>Revisión de investigaciones</b><span>Cada investigación con tu opinión · <em>29 oct</em></span></a>
+</div>
+<h2 id="s8">Archivo (lo viejo)</h2>
+<div class="lista">
+<a href="../repaso-15nov/"><b>Repaso de pendientes (15 nov)</b><span>El repaso por prioridad del 15 nov · <em>15 nov</em></span></a>
+<a href="../plan-13nov/"><b>Plan del viernes 13 nov</b><span>El plan de ese día, paso por paso · <em>13 nov</em></span></a>
+<a href="../agenda/"><b>Agenda (25 nov)</b><span>La lista del 25 nov por día; la lista en uso es la del 21 dic · <em>25 nov</em></span></a>
+<a href="../techo/"><b>Techo del patio (27 nov)</b><span>El plano del techo; ya está hecho · <em>27 nov</em></span></a>
+</div>
+<p class="pie"><a href="../paginas/">Todas las páginas, en lista</a></p>
+</main>
+<script>(function () {
+  "use strict";
+  var caja = document.getElementById("llave");
+  var MAL = "Tu llave falta o venció: abre el enlace que te mandó Ares por Telegram, en el mismo navegador.";
+  function pon(c, t) { caja.className = "llave " + c; caja.textContent = t; }
+  var LS; try { LS = window.localStorage; LS.getItem("x"); } catch (_) { LS = null; }
+  if (!LS) { pon("mal", "Este navegador no deja guardar la llave (¿ventana privada?). Abre la página en una ventana normal."); return; }
+  // Si el enlace trae la llave (#k=...), se guarda en este navegador y se quita del enlace.
+  var h = new URLSearchParams(location.hash.slice(1).replace(/&amp;/g, "&"));
+  if (h.get("k") || h.get("r")) {
+    try { if (h.get("k")) LS.setItem("aprobar_k", h.get("k")); if (h.get("r")) LS.setItem("aprobar_r", h.get("r")); } catch (_) {}
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  var K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas21/aprobar-datos";
+  if (!K) { pon("mal", MAL); return; }
+  fetch("https://api.github.com/repos/" + R, { cache: "no-store", headers: { Authorization: "Bearer " + K, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } })
+    .then(function (r) {
+      if (r.ok) pon("bien", "Todo listo");
+      else if (r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0") pon("mal", "GitHub pide esperar unos minutos. Vuelve a abrir la página después.");
+      else if (r.status === 401 || r.status === 403 || r.status === 404) pon("mal", MAL);
+      else pon("mal", "GitHub contestó " + r.status + ". Revisa la conexión y vuelve a abrir la página.");
+    })
+    .catch(function () { pon("mal", "No pude revisar la llave: revisa la conexión y vuelve a abrir la página."); });
+})();</script>
+</body>
+</html>
