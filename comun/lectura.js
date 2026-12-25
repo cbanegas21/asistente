@@ -102,8 +102,18 @@
     return "No pude bajar la página. Revisa la conexión y recarga.";
   }
 
-  // Aviso corto abajo de la pantalla (desaparece solo).
-  var caja = null, reloj = null;
+  // Aviso corto abajo de la pantalla (desaparece solo). Se coloca sobre lo que de verdad se ve (visualViewport): en las
+  // páginas que se salen de lado (p. ej. el plan), "bottom" del CSS queda más abajo de la pantalla.
+  var caja = null, reloj = null, oyendo = false;
+  function colocar() {
+    var vv = window.visualViewport;
+    if (!caja || caja.hidden || !vv) return;
+    var w = Math.min(vv.width - 24, 520);
+    caja.style.right = "auto"; caja.style.bottom = "auto"; caja.style.margin = "0";
+    caja.style.width = Math.round(w) + "px";
+    caja.style.left = Math.round(vv.offsetLeft + (vv.width - w) / 2) + "px";
+    caja.style.top = Math.round(vv.offsetTop + vv.height - caja.offsetHeight - 20) + "px";
+  }
   function aviso(t, ms) {
     var d = document;
     if (!d.body) return;
@@ -119,6 +129,12 @@
     caja.textContent = t;
     caja.style.opacity = "1";
     caja.hidden = false;
+    colocar();
+    if (!oyendo && window.visualViewport) {
+      oyendo = true;
+      visualViewport.addEventListener("resize", colocar);
+      visualViewport.addEventListener("scroll", colocar);
+    }
     clearTimeout(reloj);
     reloj = setTimeout(function () { if (caja) { caja.style.opacity = "0"; setTimeout(function () { if (caja && caja.style.opacity === "0") caja.hidden = true; }, 250); } }, ms || 4000);
   }
