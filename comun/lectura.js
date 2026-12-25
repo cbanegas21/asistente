@@ -122,7 +122,7 @@
       caja.setAttribute("role", "status");
       caja.setAttribute("aria-live", "polite");
       caja.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;" +
-        "z-index:2147483647;padding:12px 16px;border-radius:12px;background:#1d2421;color:#fff;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;" +
+        "z-index:2147483647;box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#1d2421;color:#fff;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;" +
         "box-shadow:0 4px 16px rgba(0,0,0,.3);text-align:center;transition:opacity .2s;pointer-events:none";
       d.body.appendChild(caja);
     }
