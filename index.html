@@ -174,6 +174,7 @@ body{margin:0}
   <footer>Tu asistente personal. Los datos viven en tu repo privado; esta página solo trae el código.</footer>
 </div>
 
+<script src="comun/lectura.js"></script>
 <script>
 "use strict";
 // Plan del asistente. Los datos y las marcas viven en el repo privado (aprobar-datos/asistente/), con la misma
@@ -187,6 +188,17 @@ let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas2
   if (h.get("k") || h.get("r")) history.replaceState(null, "", location.pathname + location.search);
 })();
 const BASE = "asistente/";
+// 24 dic: solo lectura. Sin llave, o con la llave vencida, el plan se lee de su copia cifrada (lectura/*.bin) con la
+// clave de lectura de este teléfono (comun/lectura.js). Lo que se marca así no se guarda.
+const LECT = window.Lectura || null;
+let MODO = "github";
+const hayClave = () => !!(LECT && LECT.clave());
+function huella(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return "copia-" + t.length + "-" + h; }
+async function leerCopia(path) {
+  try { const t = await LECT.privadoTexto(path, ""); return { data: JSON.parse(t), sha: huella(t) }; }
+  catch (e) { if (e && e.code === "falta") return { data: null, sha: null }; const x = new Error(e && e.code === "clave" ? "clave" : "copia"); x.lect = e; throw x; }
+}
+function soloLectura() { if (LECT) LECT.soloLectura(); }
 let PLAN = [], LATER = [], QS = [], INV = [], FIJO = { filas: [] }, DINERO = { filas: [] };
 
 const $ = s => document.querySelector(s);
@@ -206,8 +218,10 @@ function gh(path, opt = {}) {
   });
 }
 async function leerJSON(path) {
+  if (MODO === "lectura") return leerCopia(path);
   const r = await gh(path, { headers: { Accept: "application/vnd.github+json" } });
   if (r.status === 404) return { data: null, sha: null };
+  if ((r.status === 401 || r.status === 403) && hayClave()) { MODO = "lectura"; return leerCopia(path); }
   if (r.status === 401 || r.status === 403) throw new Error("llave");
   if (!r.ok) throw new Error("GitHub " + r.status);
   const j = await r.json();
@@ -342,6 +356,15 @@ function conLinks(el, texto) {
 }
 let DECIDIDOS = new Set();
 async function cargarTextos() {
+  if (MODO === "lectura") {
+    try {
+      const { data } = await leerCopia("tarjetas/asistente.json"); const n = {};
+      ((data && data.tarjetas) || []).forEach(c => { n[c.id] = c; });
+      try { const { data: lista } = await leerCopia("decisiones/asistente"); DECIDIDOS = new Set((Array.isArray(lista) ? lista : []).map(x => (String(x.name).match(/^(.*\.v\d+)\./) || [])[1]).filter(Boolean)); } catch (_) {}
+      CARDS = n; pintarTextos();
+    } catch (_) {}
+    return;
+  }
   try {
     const r = await gh("tarjetas/asistente.json", { headers: { Accept: "application/vnd.github.raw+json" } });
     if (!r.ok) return;
@@ -421,6 +444,7 @@ function pintarTextos() {
   }
 }
 async function decidir(c, d, com) {
+  if (MODO === "lectura") { soloLectura(); return; }
   const k = c.id + "/" + c.v; const ahora = new Date();
   const obj = { id: c.id, v: c.v, decision: d, comentario: com || "", hora: ahora.toISOString(), pestana: "asistente" };
   clics[k] = { e: "guardando", d }; pintarTextos();
@@ -438,8 +462,9 @@ async function decidir(c, d, com) {
 // Las imágenes viven en el repo privado: se bajan una sola vez cada una, cuando algo las abre.
 const imagenes = {};
 function imagen(path) {
-  if (!imagenes[path]) imagenes[path] = gh(BASE + path, { headers: { Accept: "application/vnd.github.raw" } })
-    .then(r => { if (!r.ok) throw new Error("GitHub " + r.status); return r.blob(); })
+  if (!imagenes[path]) imagenes[path] = (MODO === "lectura" ? LECT.privado(BASE + path, "").then(b => new Blob([b])) :
+    gh(BASE + path, { headers: { Accept: "application/vnd.github.raw" } })
+    .then(r => { if (!r.ok) throw new Error("GitHub " + r.status); return r.blob(); }))
     .then(b => URL.createObjectURL(b))
     .catch(e => { delete imagenes[path]; throw e; });
   return imagenes[path];
@@ -476,13 +501,21 @@ function paint() {
 // Marcas: un solo archivo asistente/marcas.json. Cada cambio se suma al último que hay en GitHub (si otro
 // teléfono escribió en medio, se vuelve a leer y se reintenta), así no se pierde lo que marcaste en otro lado.
 const pendientes = new Set(); let escribiendo = false;
+const guardado = {};   // lo que de verdad está guardado (en solo lectura se vuelve a pintar esto)
 async function cargarMarcas() {
   const { data } = await leerJSON(BASE + "marcas.json");
   const docs = (data && data.docs) || {};
-  Object.entries(docs).forEach(([id, v]) => { if (!pendientes.has(id)) state[id] = { h: !!v.h, n: typeof v.n === "string" ? v.n : "" }; });
+  Object.entries(docs).forEach(([id, v]) => { guardado[id] = { h: !!v.h, n: typeof v.n === "string" ? v.n : "" }; if (!pendientes.has(id)) state[id] = Object.assign({}, guardado[id]); });
   paint();
 }
-function save(id, patch) { state[id] = Object.assign({}, state[id], patch); paint(); pendientes.add(id); return flush(); }
+function save(id, patch) {
+  if (MODO === "lectura") {
+    soloLectura();
+    if (guardado[id]) state[id] = Object.assign({}, guardado[id]); else delete state[id];
+    paint(); return Promise.resolve(false);
+  }
+  state[id] = Object.assign({}, state[id], patch); paint(); pendientes.add(id); return flush();
+}
 async function flush() {
   if (!K || !R) { setStatus("Este navegador no tiene la llave: lo que marques no se guarda.", true); return false; }
   if (escribiendo) return true;
@@ -533,7 +566,8 @@ $("#goToday").addEventListener("click", e => {
 });
 
 (async () => {
-  if (!K || !R) {
+  if ((!K || !R) && hayClave()) MODO = "lectura";
+  if (MODO !== "lectura" && (!K || !R)) {
     $("#count").textContent = "";
     setStatus("Este navegador todavía no tiene tu llave. Abre una vez tu página de aprobación con el enlace de la llave (el mismo que usaste en este teléfono) y vuelve aquí.", true);
     return;
@@ -544,11 +578,14 @@ $("#goToday").addEventListener("click", e => {
     ({ PLAN, LATER, QS, INV } = data); FIJO = data.FIJO || FIJO; DINERO = data.DINERO || DINERO;
     render(); paint();
     await cargarMarcas();
+    if (MODO === "lectura") setStatus("Solo lectura en este teléfono" + (LECT.hora() ? " (copia del " + LECT.hora() + ")" : "") + ": lo que marques no se guarda.");
     cargarTextos();
     setInterval(() => { if (!escribiendo && !pendientes.size && document.visibilityState === "visible") cargarMarcas().catch(() => {}); }, 30000);
     setInterval(() => { if (document.visibilityState === "visible" && !document.querySelector(".txtpanel textarea:focus")) cargarTextos(); }, 30000);
   } catch (e) {
-    setStatus(e.message === "llave" ? "La llave de este navegador no sirve o venció." : "No pude leer el plan: " + e.message, true);
+    $("#count").textContent = "";
+    if (e.lect) setStatus(LECT.mensaje(e.lect), true);
+    else setStatus(e.message === "llave" ? "La llave de este navegador no sirve o venció." : "No pude leer el plan: " + e.message, true);
   }
 })();
 

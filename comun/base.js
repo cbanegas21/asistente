@@ -3,7 +3,11 @@
    misma forma (collection, doc, set, update, delete, get, onSnapshot), para que el código de cada página
    no cambie. Cada colección es un archivo en el repo privado: asistente/<página>/<colección>.json con
    {"docs": {id: datos}}. Se lee y se escribe con la llave limitada que ya está en este navegador
-   (localStorage aprobar_k y aprobar_r, la misma de la página de aprobación). Aquí no hay datos. */
+   (localStorage aprobar_k y aprobar_r, la misma de la página de aprobación). Aquí no hay datos.
+   24 dic: solo lectura. Si cargar.js abrió la copia cifrada (window.__LECTURA), o la llave no sirve y el teléfono
+   tiene la clave de lectura, cada colección se lee de su copia cifrada junto al cascarón (c_<colección>.bin, y los
+   archivos aparte de e_<nombre>.bin) con comun/lectura.js. Lo que se marca no se guarda: sale un aviso corto y la
+   página vuelve a mostrar lo que de verdad está guardado. */
 (function () {
   "use strict";
   var LS; try { LS = window.localStorage; LS.getItem("x"); } catch (_) { LS = { getItem: function () { return ""; }, setItem: function () {} }; }
@@ -11,6 +15,37 @@
   var PAG = window.__PAGINA || "";
   var LENTAS = window.__LENTAS || [];   // colecciones que se juntan más tiempo antes de guardar (p. ej. la posición)
   var API = "https://api.github.com/repos/";
+  var LECTURA = !!window.__LECTURA;   // solo lectura: todo sale de las copias cifradas y nada se guarda
+
+  // ---------- solo lectura (24 dic) ----------
+  function conLectura() {
+    if (window.Lectura) return Promise.resolve(window.Lectura);
+    return new Promise(function (ok, mal) {
+      var s = document.createElement("script");
+      s.src = "../comun/lectura.js";
+      s.onload = function () { window.Lectura ? ok(window.Lectura) : mal(falla("unavailable", "lectura")); };
+      s.onerror = function () { mal(falla("unavailable", "lectura")); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
+  function hayClave() {
+    if (window.Lectura) return !!window.Lectura.clave();
+    try { return !!(LS.getItem("asistente_p") || (window.sessionStorage && sessionStorage.getItem("asistente_p"))); } catch (_) { return false; }
+  }
+  function huella(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return "copia-" + t.length + "-" + h; }
+  // La copia cifrada de una colección de esta página: asistente/<página>/<colección>.json -> c_<colección>.bin
+  function leerCopia(path) {
+    var pref = "asistente/" + PAG + "/";
+    if (path.indexOf(pref) !== 0) return Promise.resolve({ data: null, sha: null });
+    var n = path.slice(pref.length).replace(/\.json$/, "");
+    return conLectura().then(function (L) { return L.texto("c_" + n + ".bin"); }).then(function (t) {
+      return { data: JSON.parse(t), sha: huella(t) };
+    }, function (e) {
+      if (e && e.code === "falta") return { data: null, sha: null };
+      throw falla(e && e.code === "clave" ? "permission_denied" : "unavailable", e && e.code || "copia");
+    });
+  }
+  function aLectura() { LECTURA = true; }
 
   function gh(path, opt) {
     opt = opt || {};
@@ -27,8 +62,10 @@
 
   // Lee un JSON del repo privado con su sha (si pesa más de 1 MB, el contenido llega aparte, en crudo).
   function leer(path) {
+    if (LECTURA || (!K && hayClave())) { aLectura(); return leerCopia(path); }
     return gh(path, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) {
       if (r.status === 404) return { data: null, sha: null };
+      if ((r.status === 401 || r.status === 403) && hayClave()) { aLectura(); return leerCopia(path); }
       if (!r.ok) throw porEstado(r.status);
       return r.json().then(function (j) {
         if (j.content && j.encoding === "base64") return { data: JSON.parse(unb64(j.content)), sha: j.sha };
@@ -40,7 +77,21 @@
     });
   }
   // Para las páginas que traían un archivo aparte (p. ej. datos.json): lo da como una respuesta de fetch.
-  window.ghPrivado = function (path) { return gh(path, { headers: { Accept: "application/vnd.github.raw" } }); };
+  // En solo lectura sale de su copia cifrada (asistente/<página>/<nombre> -> e_<nombre>.bin).
+  function ghCopia(path) {
+    var pref = "asistente/" + PAG + "/";
+    if (path.indexOf(pref) !== 0) return Promise.resolve(new Response("", { status: 404 }));
+    return conLectura().then(function (L) { return L.abrir("e_" + path.slice(pref.length) + ".bin"); }).then(function (b) {
+      return new Response(b, { status: 200, headers: { "Content-Type": "application/octet-stream" } });
+    }, function (e) { return new Response("", { status: e && e.code === "falta" ? 404 : e && e.code === "clave" ? 403 : 503 }); });
+  }
+  window.ghPrivado = function (path) {
+    if (LECTURA || (!K && hayClave())) { aLectura(); return ghCopia(path); }
+    return gh(path, { headers: { Accept: "application/vnd.github.raw" } }).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && hayClave()) { aLectura(); return ghCopia(path); }
+      return r;
+    });
+  };
 
   // ---------- colecciones ----------
   var cols = {};
@@ -82,6 +133,13 @@
     return c.cargando;
   }
   function encolar(c, op) {
+    if (LECTURA || (!K && hayClave())) {
+      aLectura();
+      // Solo lectura: no se guarda. Aviso corto (no para la posición, que se guarda sola) y se vuelve a pintar lo guardado.
+      if (LENTAS.indexOf(c.nombre) < 0) conLectura().then(function (L) { L.soloLectura(); }, function () {});
+      setTimeout(function () { avisar(c); }, 0);
+      return Promise.resolve();
+    }
     return new Promise(function (res, rej) {
       op.res = res; op.rej = rej; c.pend.push(op);
       aplicar(c.docs, op); avisar(c);
@@ -206,7 +264,7 @@
 
   window.claude = {
     use: function (nombre) {
-      if (nombre === "db") return Promise.resolve(K && R && PAG ? db : null);
+      if (nombre === "db") return Promise.resolve(PAG && ((K && R) || LECTURA || hayClave()) ? db : null);
       if (nombre === "dictation") return Promise.resolve(dictado());
       return Promise.resolve(null);
     }

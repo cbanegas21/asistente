@@ -105,29 +105,41 @@ h2{font-size:1.1rem;margin:28px 0 10px;scroll-margin-top:12px}
 </div>
 <p class="pie"><a href="../paginas/">Todas las páginas, en lista</a></p>
 </main>
+<script src="../comun/lectura.js"></script>
 <script>(function () {
   "use strict";
+  // 24 dic: además de la llave de GitHub (leer y marcar), la clave de lectura (#p= en el enlace) abre todo solo para leer,
+  // desde copias cifradas. comun/lectura.js (cargado antes que esto) ya guardó la clave y la quitó de la barra.
   var caja = document.getElementById("llave");
   var MAL = "Tu llave falta o venció: abre el enlace que te mandó Ares por Telegram, en el mismo navegador.";
   function pon(c, t) { caja.className = "llave " + c; caja.textContent = t; }
+  var L = window.Lectura || null;
   var LS; try { LS = window.localStorage; LS.getItem("x"); } catch (_) { LS = null; }
-  if (!LS) { pon("mal", "Este navegador no deja guardar la llave (¿ventana privada?). Abre la página en una ventana normal."); return; }
+  if (!LS && !(L && L.clave())) { pon("mal", "Este navegador no deja guardar la llave (¿ventana privada?). Abre la página en una ventana normal."); return; }
   // Si el enlace trae la llave (#k=...), se guarda en este navegador y se quita del enlace.
   var h = new URLSearchParams(location.hash.slice(1).replace(/&amp;/g, "&"));
   if (h.get("k") || h.get("r")) {
     try { if (h.get("k")) LS.setItem("aprobar_k", h.get("k")); if (h.get("r")) LS.setItem("aprobar_r", h.get("r")); } catch (_) {}
     history.replaceState(null, "", location.pathname + location.search);
   }
-  var K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas21/aprobar-datos";
-  if (!K) { pon("mal", MAL); return; }
+  var K = (LS && LS.getItem("aprobar_k")) || "", R = (LS && LS.getItem("aprobar_r")) || "cbanegas21/aprobar-datos";
+  // Sin llave que sirva: se prueba la clave de lectura con una copia chiquita.
+  function probarClave(sinClave) {
+    if (!L || !L.clave()) { pon("mal", sinClave || MAL); return; }
+    pon("", "Revisando la clave de lectura…");
+    L.abrir("../lectura/prueba.bin").then(function () { pon("bien", "Todo listo para leer"); }, function (e) {
+      pon("mal", e && e.code === "clave" ? "La clave de lectura no sirve: abre otra vez el enlace completo que te mandaron." : L.mensaje(e));
+    });
+  }
+  if (!K) { probarClave(); return; }
   fetch("https://api.github.com/repos/" + R, { cache: "no-store", headers: { Authorization: "Bearer " + K, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } })
     .then(function (r) {
       if (r.ok) pon("bien", "Todo listo");
-      else if (r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0") pon("mal", "GitHub pide esperar unos minutos. Vuelve a abrir la página después.");
-      else if (r.status === 401 || r.status === 403 || r.status === 404) pon("mal", MAL);
-      else pon("mal", "GitHub contestó " + r.status + ". Revisa la conexión y vuelve a abrir la página.");
+      else if (r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0") probarClave("GitHub pide esperar unos minutos. Vuelve a abrir la página después.");
+      else if (r.status === 401 || r.status === 403 || r.status === 404) probarClave();
+      else probarClave("GitHub contestó " + r.status + ". Revisa la conexión y vuelve a abrir la página.");
     })
-    .catch(function () { pon("mal", "No pude revisar la llave: revisa la conexión y vuelve a abrir la página."); });
+    .catch(function () { probarClave("No pude revisar la llave: revisa la conexión y vuelve a abrir la página."); });
 })();</script>
 </body>
 </html>

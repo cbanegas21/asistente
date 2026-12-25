@@ -276,6 +276,7 @@ details.more>summary{cursor:pointer;font-size:.84rem;color:var(--accent);padding
   <p class="muted" id="pie"></p>
 </div>
 <div class="tip" id="tip" hidden></div>
+<script src="../comun/lectura.js"></script>
 <script>
 "use strict";
 // Página de dinero (v2, 28 nov). Datos y marcas en el repo privado (aprobar-datos/asistente/), con la misma llave que el plan.
@@ -288,6 +289,16 @@ let K = LS.getItem("aprobar_k") || "", R = LS.getItem("aprobar_r") || "cbanegas2
   if (h.get("k") || h.get("r")) history.replaceState(null, "", location.pathname + location.search);
 })();
 const BASE = "asistente/", MARCAS = BASE + "dinero_marcas.json", HOY = "2026-11-28";
+// 24 dic: solo lectura. Sin llave, o con la llave vencida, se lee la copia cifrada (../lectura/*.bin) con la clave de
+// lectura de este teléfono (comun/lectura.js). Lo que se marca así no se guarda.
+const LECT = window.Lectura || null;
+let MODO = "github";
+const hayClave = () => !!(LECT && LECT.clave());
+async function leerCopia(path) {
+  try { const t = await LECT.privadoTexto(path, "../"); return { data: JSON.parse(t), sha: "copia" }; }
+  catch (e) { if (e && e.code === "falta") return { data: null, sha: null }; const x = new Error(e && e.code === "clave" ? "clave" : "copia"); x.lect = e; throw x; }
+}
+const guardado = {};
 const $ = s => document.querySelector(s);
 const b64 = s => btoa(unescape(encodeURIComponent(s)));
 const unb64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
@@ -306,8 +317,10 @@ function gh(path, opt = {}) {
     headers: { Authorization: "Bearer " + K, "X-GitHub-Api-Version": "2022-11-28", ...(opt.headers || {}) } });
 }
 async function leerJSON(path) {
+  if (MODO === "lectura") return leerCopia(path);
   const r = await gh(path, { headers: { Accept: "application/vnd.github+json" } });
   if (r.status === 404) return { data: null, sha: null };
+  if ((r.status === 401 || r.status === 403) && hayClave()) { MODO = "lectura"; return leerCopia(path); }
   if (r.status === 401 || r.status === 403) throw new Error("llave");
   if (!r.ok) throw new Error("GitHub " + r.status);
   const j = await r.json();
@@ -641,10 +654,17 @@ function renderListas() {
 const pendientes = new Set(); let escribiendo = false;
 async function cargarMarcas() {
   const { data } = await leerJSON(MARCAS); const docs = (data && data.docs) || {};
-  Object.entries(docs).forEach(([id, v]) => { if (!pendientes.has(id)) state[id] = { h: !!v.h, n: typeof v.n === "string" ? v.n : "" }; });
+  Object.entries(docs).forEach(([id, v]) => { guardado[id] = { h: !!v.h, n: typeof v.n === "string" ? v.n : "" }; if (!pendientes.has(id)) state[id] = Object.assign({}, guardado[id]); });
   paint();
 }
-function save(id, patch) { state[id] = Object.assign({ h: isDone(id), n: "" }, state[id], patch); paint(); pendientes.add(id); return flush(); }
+function save(id, patch) {
+  if (MODO === "lectura") {
+    if (LECT) LECT.soloLectura();
+    if (guardado[id]) state[id] = Object.assign({}, guardado[id]); else delete state[id];
+    paint(); return Promise.resolve(false);
+  }
+  state[id] = Object.assign({ h: isDone(id), n: "" }, state[id], patch); paint(); pendientes.add(id); return flush();
+}
 async function flush() {
   if (!K || !R) { setStatus("Este navegador no tiene la llave: lo que marques no se guarda.", true); return false; }
   if (escribiendo) return true; escribiendo = true;
@@ -671,7 +691,8 @@ function renderAll() {
   $("#prev").addEventListener("click", () => { if (mi > 0) { mi--; selKey = null; renderGrid(); } });
   $("#next").addEventListener("click", () => { if (mi < MONTHS.length - 1) { mi++; selKey = null; renderGrid(); } });
   let rz = null; window.addEventListener("resize", () => { $("#tip").hidden = true; clearTimeout(rz); rz = setTimeout(() => { if (D) { renderChart(); renderWeeks(); } }, 200); });
-  if (!K || !R) { setStatus("Este navegador todavía no tiene tu llave. Abre una vez tu página de aprobación con el enlace de la llave y vuelve aquí.", true); return; }
+  if ((!K || !R) && hayClave()) MODO = "lectura";
+  if (MODO !== "lectura" && (!K || !R)) { setStatus("Este navegador todavía no tiene tu llave. Abre una vez tu página de aprobación con el enlace de la llave y vuelve aquí.", true); return; }
   try {
     const { data } = await leerJSON(BASE + "dinero.json"); if (!data) throw new Error("no encontré los datos");
     if (!data.eventos) throw new Error("los datos son de la versión vieja");
@@ -679,8 +700,9 @@ function renderAll() {
     [...D.pagos, ...D.cotoni, ...D.compras, ...D.enero].forEach(p => { if (p.estado === "pagado") base[p.id] = true; });
     renderAll(); setStatus("");
     await cargarMarcas();
+    if (MODO === "lectura") setStatus("Solo lectura en este teléfono" + (LECT.hora() ? " (copia del " + LECT.hora() + ")" : "") + ": lo que marques no se guarda.");
     setInterval(() => { if (!escribiendo && !pendientes.size && document.visibilityState === "visible") cargarMarcas().catch(() => {}); }, 30000);
-  } catch (e) { setStatus(e.message === "llave" ? "La llave de este navegador no sirve o venció." : "No pude leer tu dinero: " + e.message, true); }
+  } catch (e) { setStatus(e.lect ? LECT.mensaje(e.lect) : e.message === "llave" ? "La llave de este navegador no sirve o venció." : "No pude leer tu dinero: " + e.message, true); }
 })();
 </script>
 </body>
